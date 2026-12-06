@@ -211,3 +211,7 @@ Added in 2.1.260: Use /diff to open a diff panel showing uncommitted changes bes
 ## What's new in v2.1.267
 
 The `--system-prompt-snapshot off` flag now renders the system prompt fresh on every request instead of reusing the conversation's recorded prompt, useful for iterating on prompt text.
+
+## What's new in v2.1.337
+
+Added `/plugin install <git address>` command supporting `git@`, `https://`, or `owner/repo` addresses for direct plugin installation. The `/diff` command now displays file changes even when git's `color.ui` or `color.diff` is set to `always`.

@@ -427,3 +427,13 @@
   note: "Flag to control system prompt reuse behavior; `off` renders fresh on
     every request instead of caching from conversation (new in 2.1.267); kept as
     English command identifier"
+- id: "picture-card"
+  en: "picture card"
+  no: "bildekort"
+  note: "UI control in mods that can hold Box and Image elements as a single
+    interactive Button"
+- id: "built_in"
+  en: "built_in"
+  no: "built_in"
+  note: "MCP server detail field set by Claude Desktop on its own servers; kept as
+    English configuration identifier"

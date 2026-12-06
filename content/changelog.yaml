@@ -1,3 +1,18 @@
+- id: "2.1.337"
+  version: "2.1.337"
+  date: "2026-12-06"
+  entry:
+    en: "Added /plugin install with git address support, background mode for running
+      skills, picture cards for mods with clickable file paths in Markdown,
+      built_in field in MCP server details, and improved key hints in dialogs.
+      Fixed numerous issues with terminal commands, session management,
+      permissions, and cross-session messaging."
+    no: "La til /plugin install med git-adressestøtte, bakgrunnsmodus for kjørende
+      ferdigheter, bildekort for mods med klikkbare filbaner i Markdown,
+      built_in-felt i detaljer for MCP-tjenere, og forbedrede tastetipser i
+      dialoger. Fikset mange problemer med terminalkommandoer,
+      øktadministrasjon, tillatelser og meldinger på tvers av økter."
+  sources: []
 - id: "2.1.267"
   version: "2.1.267"
   date: "2026-09-10"
