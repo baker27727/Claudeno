@@ -1,0 +1,17 @@
+[
+  {
+    "url": "https://github.com/rolottr/spotify-shunt",
+    "firstFailed": "2026-12-06",
+    "lastFailed": "2026-12-06"
+  },
+  {
+    "url": "http://localhost:4000",
+    "firstFailed": "2026-12-06",
+    "lastFailed": "2026-12-06"
+  },
+  {
+    "url": "https://github.com/jarrheyd/deslop",
+    "firstFailed": "2026-12-06",
+    "lastFailed": "2026-12-06"
+  }
+]
