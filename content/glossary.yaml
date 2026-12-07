@@ -427,3 +427,13 @@
   note: "Flag to control system prompt reuse behavior; `off` renders fresh on
     every request instead of caching from conversation (new in 2.1.267); kept as
     English command identifier"
+- id: "picture-cards"
+  en: "picture cards"
+  no: "bildekort"
+  note: "Mods can now display a Button containing Box and Image elements as a
+    single visual control in the terminal."
+- id: "built_in-(mcp-field)"
+  en: "built_in (MCP field)"
+  no: "built_in (MCP-felt)"
+  note: "Field in MCP server details indicating whether a server is built-in (set
+    by Claude Desktop on its own servers) or user-installed."

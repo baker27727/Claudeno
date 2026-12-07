@@ -1,3 +1,22 @@
+- id: "2.1.337"
+  version: "2.1.337"
+  date: "2026-12-07"
+  entry:
+    en: "Plugin installation via `/plugin install <git address>` now accepts git@,
+      https://, or owner/repo formats. Picture cards (Button with Box and Image)
+      added for mods in the terminal. Added 'Run in background' for skills in
+      Desktop and cloud sessions. MCP servers now expose a `built_in` field in
+      server details. Skills from MCP servers (beta) now load more reliably.
+      Fixed numerous session, permissions, compaction, and cross-session
+      messaging issues."
+    no: "Plugin-installasjonen via `/plugin install <git-adresse>` godtar nå git@,
+      https:// eller owner/repo-formater. Bildekort (Button med Box og Image)
+      lagt til for mods i terminalen. Lagt til 'Kjør i bakgrunnen' for skills i
+      Desktop og cloud-økter. MCP-tjenere eksponerer nå et `built_in`-felt i
+      serverdetaljer. Skills fra MCP-tjenere (beta) laster nå mer pålitelig.
+      Fikset mange økt-, tillatelse-, komprimeringsproblemer og problemer med
+      tvers-økt-meldinger."
+  sources: []
 - id: "2.1.267"
   version: "2.1.267"
   date: "2026-09-10"
