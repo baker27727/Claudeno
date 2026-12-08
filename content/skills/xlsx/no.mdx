@@ -66,3 +66,9 @@ Krever `openpyxl`, `pandas` og `markitdown` (Python, normalt forhåndsinstallert
 - `.xlsm`-makroer forsvinner ved innlasting med mindre `keep_vba=True` angis eksplisitt.
 - Sammenslåtte celler godtar kun skriving til øverste venstre ankercelle; andre celler i området er skrivebeskyttet.
 - Denne ferdigheten passer ikke når leveransen er et Word-dokument, en HTML-rapport, et frittstående skript, en databasepipeline, eller integrasjon mot Google Sheets API — selv om tabelldata er involvert.
+
+## Oppdatering fra kilde
+
+**Utløsingsbetingelser:** Bruk denne ferdigheten når brukeren ønsker å åpne, lese, redigere eller rette et eksisterende regnearkfil (`.xlsx`, `.xlsm`, `.xltx`, `.csv`, `.tsv`) — inkludert å legge til kolonner, beregne formler, formatere, lage diagrammer eller rydde opp i rotete data — eller når en ny regneark skal opprettes fra bunnen av eller konverteres mellom tabellformater. Utløs spesielt når brukeren refererer til en regnearkfil ved navn eller bane, selv uformelt. Bruk IKKE denne ferdigheten hvis leveransen er et Word-dokument, HTML-rapport, frittstående Python-skript, databasepipeline eller integrasjon mot Google Sheets API, selv om tabelldata er involvert.
+
+**Viktige sikkerhetsbegrensninger:** Claude er instruert til aldri å lagre en arbeidsbok etter innlasting med `data_only=True` (dette fjerner formler permanent), aldri å lagre en arbeidsbok med lenker til eksterne filer på nytt ved bruk av openpyxl og deretter regn om (som ødelegger disse lenkene), og aldri å levere en fil mens `recalc.py` rapporterer `errors_found`. For å bekrefte at formler er riktige (ikke bare feilfrie), stikkprøver Claude noen få mot forventede verdier før hele rutenettet bygges ut.

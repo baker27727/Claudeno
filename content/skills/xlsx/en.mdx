@@ -66,3 +66,9 @@ Requires `openpyxl`, `pandas`, and `markitdown` (Python, normally preinstalled �
 - `.xlsm` macros are dropped on load unless `keep_vba=True` is passed explicitly.
 - Merged cells only accept writes to the top-left anchor cell; other cells in the range are read-only.
 - This skill is not appropriate when the deliverable is a Word document, HTML report, standalone script, database pipeline, or Google Sheets API integration — even if tabular data is involved.
+
+## Source update
+
+**Trigger conditions:** Use this skill when the user wants to open, read, edit, or fix an existing spreadsheet file (`.xlsx`, `.xlsm`, `.xltx`, `.csv`, `.tsv`) — including adding columns, computing formulas, formatting, charting, or cleaning messy data — or when creating a new spreadsheet from scratch or converting between tabular formats. Trigger especially when the user references a spreadsheet file by name or path, even casually. Do NOT use this skill if the primary deliverable is a Word document, HTML report, standalone Python script, database pipeline, or Google Sheets API integration, even if tabular data is involved.
+
+**Key safety constraints:** Claude is instructed never to save a workbook after loading it with `data_only=True` (this strips formulas permanently), never to re-save a workbook with external-file links using openpyxl and then recalculate (which destroys those links), and never to ship a file while `recalc.py` reports `errors_found`. To verify formulas are correct (not just error-free), Claude sanity-checks a handful against expected values before scaling up a full grid.

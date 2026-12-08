@@ -12,7 +12,7 @@ categories:
 source:
   repo: "anthropics/skills"
   path: "skills/pdf/SKILL.md"
-  license: "Proprietary. LICENSE.txt has complete terms"
+  license: "Complete terms in LICENSE.txt"
 install:
   command: "npx skills add anthropics/skills/pdf"
 maturity: "official"
@@ -24,8 +24,8 @@ permissions:
 relatedSkills: []
 relatedModules:
   - "getting-started"
-lastVerified: "2026-09-11"
-verifiedVersion: "2.1.207"
+lastVerified: "2026-12-08"
+verifiedVersion: "2.1.267"
 rubric:
   docs: 5
   safety: 4
