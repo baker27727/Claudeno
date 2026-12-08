@@ -161,3 +161,7 @@ Lagt til `/reload-plugins`-kommando til hodeløse økter, og gjort den tilgjenge
 ## Nytt i v2.1.267
 
 Reparert gjenopptaking av en stor økt (transkripsjon over 5 MB): parallelle verktøykall og deres hook-utdata blir ikke lenger droppet fra den gjeninnlastede samtalen. Reparert `/login` på maskiner hvis administrerte innstillinger krever innlogging via Claude apps gateway: Esc lukker nå dialogen i stedet for å ikke gjøre noe.
+
+## Nytt i v2.1.337
+
+Nytt i 2.1.337+: Lagt til advarsler for auto-modus når den innebygde sikkerhetskontroller avsluttes i økter som kobler seg direkte til Anthropic eller gjennom en gateway uten serversidekontroller. Hooks som endrer verktøyinput vil også motta advarsler om kommende endringer.

@@ -427,3 +427,8 @@
   note: "Flag to control system prompt reuse behavior; `off` renders fresh on
     every request instead of caching from conversation (new in 2.1.267); kept as
     English command identifier"
+- id: "remote-control"
+  en: "Remote Control"
+  no: "Fjernkontroll"
+  note: "Feature for running Claude Code sessions on remote machines with live
+    output viewing and commands like /background and /fork."
