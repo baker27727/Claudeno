@@ -1,5 +1,144 @@
 [
   {
+    "topic": "Building and deploying Claude Code skills from SKILL.md for domain-specific task reuse",
+    "status": "candidate",
+    "score": {
+      "frequency": 0.5,
+      "recency": 0.951,
+      "engagement": 0.177,
+      "gap": 1,
+      "total": 0.607
+    },
+    "matchedSources": [
+      "hn_search",
+      "github_search"
+    ],
+    "whyItMatters": "Multiple HN and GitHub projects show developers building reusable skills for Claude Code to handle specialized workflows (debugging, video production, habit tracking, motion design). Skills allow team-scoped logic without duplicating instructions across sessions.",
+    "firstSeen": "2026-12-08T16:20:37.677Z",
+    "lastSeen": "2026-12-08T16:20:37.677Z"
+  },
+  {
+    "topic": "Persistent session dashboards and observability for Claude Code: tracking agent state and approvals",
+    "status": "candidate",
+    "score": {
+      "frequency": 0.5,
+      "recency": 0.951,
+      "engagement": 0.111,
+      "gap": 1,
+      "total": 0.59
+    },
+    "matchedSources": [
+      "hn_search",
+      "github_search"
+    ],
+    "whyItMatters": "Multiple tools (Session Atlas, Lichen, TrayHawk, Lucidly, Metaclaude) show production interest in monitoring what Claude Code sessions produce, detecting when agents wait for approval, and sharing context across sessions. This covers building dashboards and approval gates for autonomous workflows.",
+    "firstSeen": "2026-12-08T16:20:37.677Z",
+    "lastSeen": "2026-12-08T16:20:37.677Z"
+  },
+  {
+    "topic": "Enterprise Frontier Safeguards (EFS) with Sealed Safety Data for zero data retention compliance",
+    "status": "candidate",
+    "score": {
+      "frequency": 0.25,
+      "recency": 0,
+      "engagement": 0.5,
+      "gap": 1,
+      "total": 0.363
+    },
+    "matchedSources": [
+      "anthropic_changelog"
+    ],
+    "whyItMatters": "EFS is now in beta for eligible organizations, enabling zero data retention by storing encrypted Safety Data in customer cloud buckets. This is critical for compliance-first deployments and enterprises requiring data residency control.",
+    "firstSeen": "2026-12-08T16:20:37.677Z",
+    "lastSeen": "2026-12-08T16:20:37.677Z"
+  },
+  {
+    "topic": "Cross-tool agent context sharing with shared memory frameworks (CheeseDB, Metaclaude, Atomai)",
+    "status": "candidate",
+    "score": {
+      "frequency": 0.5,
+      "recency": 0.951,
+      "engagement": 0.259,
+      "gap": 1,
+      "total": 0.628
+    },
+    "matchedSources": [
+      "hn_search",
+      "github_search"
+    ],
+    "whyItMatters": "New tools enable sharing context across Claude Code, Cursor, and Codex sessions via local Markdown or memory stores, reducing context setup overhead and enabling multi-agent workflows to coordinate without vector databases.",
+    "firstSeen": "2026-12-08T16:20:37.677Z",
+    "lastSeen": "2026-12-08T16:20:37.677Z"
+  },
+  {
+    "topic": "Using Claude Fable 5.2 and Mythos 5.2 for extended reasoning and long-horizon agentic work",
+    "status": "candidate",
+    "score": {
+      "frequency": 0.25,
+      "recency": 0,
+      "engagement": 0.5,
+      "gap": 1,
+      "total": 0.363
+    },
+    "matchedSources": [
+      "anthropic_changelog"
+    ],
+    "whyItMatters": "These new models are built for demanding reasoning tasks and agentic work but have specific breaking changes (prefix mismatch handling, thinking block isolation, computer tool changes) that developers need to understand to migrate effectively. Fast mode support for Fable 5.2 also enables 2.5x higher output throughput.",
+    "firstSeen": "2026-12-08T16:20:37.676Z",
+    "lastSeen": "2026-12-08T16:20:37.676Z"
+  },
+  {
+    "topic": "Configuring CLAUDE.md files for effective Claude Code team workflows and instruction inheritance",
+    "status": "candidate",
+    "score": {
+      "frequency": 0.25,
+      "recency": 0.5,
+      "engagement": 0.5,
+      "gap": 1,
+      "total": 0.488
+    },
+    "matchedSources": [
+      "docs_map"
+    ],
+    "whyItMatters": "CLAUDE.md is central to persistent Claude Code workflows, but the docs emphasize auditing, organizing rules with `.claude/rules/`, handling large teams, and deploying organization-wide instructions. This covers practical patterns for avoiding instruction drift and enabling team-scale agent coordination.",
+    "firstSeen": "2026-12-08T16:20:37.676Z",
+    "lastSeen": "2026-12-08T16:20:37.676Z"
+  },
+  {
+    "topic": "Session resumption and forking in Claude Code: preserving context and permissions across branches",
+    "status": "candidate",
+    "score": {
+      "frequency": 0.25,
+      "recency": 0.5,
+      "engagement": 0.5,
+      "gap": 1,
+      "total": 0.488
+    },
+    "matchedSources": [
+      "docs_map"
+    ],
+    "whyItMatters": "Claude Code's session system supports resuming background sessions, branching conversations, and cross-worktree session migration. Understanding when permissions reset, how the context window compacts on resume, and when to use fork vs. resume is critical for unattended or multi-track workflows.",
+    "firstSeen": "2026-12-08T16:20:37.676Z",
+    "lastSeen": "2026-12-08T16:20:37.676Z"
+  },
+  {
+    "topic": "Prompt caching lifetime and TTL strategy in Claude Code for optimizing latency and token cost",
+    "status": "candidate",
+    "score": {
+      "frequency": 0.25,
+      "recency": 0.5,
+      "engagement": 0.5,
+      "gap": 1,
+      "total": 0.488
+    },
+    "matchedSources": [
+      "docs_map"
+    ],
+    "whyItMatters": "Claude Code's prompt cache has explicit TTL configurations and cache invalidation triggers (model switches, effort changes, MCP/plugin toggles). Developers can tune cache lifetime and understand which actions preserve vs. invalidate the cache to maximize cost efficiency in long-running sessions.",
+    "firstSeen": "2026-12-08T16:20:37.676Z",
+    "lastSeen": "2026-12-08T16:20:37.676Z"
+  },
+  {
     "topic": "Cross-device Claude Code coordination with Remote Control and persistent session migration",
     "status": "published",
     "score": {
