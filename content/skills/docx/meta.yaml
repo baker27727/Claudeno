@@ -28,8 +28,8 @@ permissions:
   - "file-write"
 relatedSkills: []
 relatedModules: []
-lastVerified: "2026-09-11"
-verifiedVersion: "2.1.211"
+lastVerified: "2026-12-09"
+verifiedVersion: "2.1.267"
 rubric:
   docs: 5
   safety: 4
