@@ -161,3 +161,7 @@ Lagt til `/reload-plugins`-kommando til hodeløse økter, og gjort den tilgjenge
 ## Nytt i v2.1.267
 
 Reparert gjenopptaking av en stor økt (transkripsjon over 5 MB): parallelle verktøykall og deres hook-utdata blir ikke lenger droppet fra den gjeninnlastede samtalen. Reparert `/login` på maskiner hvis administrerte innstillinger krever innlogging via Claude apps gateway: Esc lukker nå dialogen i stedet for å ikke gjøre noe.
+
+## Nytt i v2.1.337
+
+I versjon 2.1.337 krever hodeløse og bakgrunnskjøringer i godtaksediteringmodus nå eksplisitte tillatelelsesregler (som `Bash(mv *)`) før Claude kan kjøre move-kommandoer. I tillegg blokkerer auto-modus nå leser- og simulatorhandlinger fra MCP-tjenere når sikkerhetskontroller flaggerer dem, selv om en regel tillater dem.

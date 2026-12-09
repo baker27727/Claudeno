@@ -1,3 +1,19 @@
+- id: "2.1.337"
+  version: "2.1.337"
+  date: "2026-12-09"
+  entry:
+    en: "Claude Code 2.1.337 adds managed settings controls including
+      `lockedEffortLevel` for organization-wide effort level locking, improves
+      safety in accept edits and auto modes with stricter validation, and fixes
+      numerous issues including Intel x64 Linux container crashes, message loss
+      in resumed conversations, and plugin installation warnings."
+    no: "Claude Code 2.1.337 legger til kontroller for administrerte innstillinger
+      inkludert `lockedEffortLevel` for organisasjonsomfattende locking av
+      innsatsnivå, forbedrer sikkerhet i godtakelsesediting- og automodus med
+      strengere validering, og fikser mange problemer inkludert krasj i Intel
+      x64 Linux-beholdere, meldingstap i gjenopptatte samtaler, og advarsler om
+      plugin-installasjon."
+  sources: []
 - id: "2.1.267"
   version: "2.1.267"
   date: "2026-09-10"

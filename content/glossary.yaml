@@ -427,3 +427,9 @@
   note: "Flag to control system prompt reuse behavior; `off` renders fresh on
     every request instead of caching from conversation (new in 2.1.267); kept as
     English command identifier"
+- id: "lockedeffortlevel"
+  en: "lockedEffortLevel"
+  no: "lockedEffortLevel"
+  note: "Managed settings key allowing organization admins to lock the effort
+    level for their organization; kept as English configuration identifier (new
+    in 2.1.337)"
