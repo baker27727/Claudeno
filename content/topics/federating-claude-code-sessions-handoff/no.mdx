@@ -1,0 +1,102 @@
+---
+title: "Federering av Claude Code-økter: Overlevering og kontekstbroer på tvers av verktøy"
+description: "Et fremvoksende mønster lar utviklere overlevere en Claude Code-økt til en annen CLI eller enhet, med samtalekontekst, tilstand og tillatelser i behold. Artikkelen går gjennom hvordan øktgjenopptak og fjernstyring fungerer i dag, og hva fellesskapet bygger på toppen."
+discoveredAt: "2026-09-01T09:49:18.124Z"
+updatedDate: "2026-12-10T21:44:16.632Z"
+author: "Claude Code Learn"
+trendScore: 0.64
+scoreBreakdown:
+  frequency: 0.5
+  recency: 0.971
+  engagement: 0.288
+  gap: 1
+tags:
+  - "claude-code"
+  - "sessions"
+  - "interoperability"
+  - "remote-control"
+  - "context-window"
+  - "cli"
+  - "agent-sdk"
+sources:
+  - "https://code.claude.com/docs/en/sessions.md"
+  - "https://code.claude.com/docs/en/remote-control.md"
+  - "https://code.claude.com/docs/en/mobile.md"
+  - "https://code.claude.com/docs/en/how-claude-code-works.md"
+  - "https://code.claude.com/docs/en/platforms.md"
+relatedModules:
+  - "cli-basics"
+  - "checkpointing"
+  - "memory"
+  - "headless-mode"
+relatedUseCases: []
+relatedSkills: []
+draft: false
+# Verified against Claude Code 2.1.267
+---
+## Kort oppsummert
+
+Noen fellesskapsprosjekter (som jk-handoff, easy-webbridge og codex-provider-hub på GitHub) forsøker å gjøre overlevering av økter mellom kodeagenter — Claude Code, Codex og andre — til noe som fungerer som en standardisert protokoll i stedet for en engangsløsning. Behovet er reelt: Claude Code lar deg allerede gjenoppta, forgrene og fjernstyre en økt på tvers av enheter, men å flytte en økt *mellom ulike CLI-verktøy eller leverandører* er fortsatt en uoffisiell, gjør-det-selv-affære. Denne artikkelen forklarer hva Claude Code støtter direkte i dag, og hvor "federerings"-laget som tredjepartsverktøy bygger, faktisk befinner seg.
+
+## Hva er nytt
+
+Claude Codes egen dokumentasjon beskriver flere førstepartsmekanismer for å fortsette en økt utenfor dens opprinnelige kontekst: å gjenoppta en økt (inkludert en kjørende bakgrunnsøkt), forgrene en økt fra nettleseren, og Remote Control, som lar deg koble til en kjørende CLI-økt fra en annen enhet og se hva som skjer i sanntid. Mobilstøtte utvider dette ytterligere — du kan starte og overvåke skyøkter fra en telefon, eller fortsette en lokal økt via Remote Control, inkludert push-varsler når Claude trenger input.
+
+Separat viser GitHub-aktivitet at utviklere bygger *verktøyuavhengige* tilsvarende løsninger: prosjekter som eksplisitt retter seg mot overlevering mellom Claude Code, Codex og andre CLI-agenter, flerleverandør-ruting og "bro"-verktøy som normaliserer hvordan ulike agent-CLI-er eksponerer økttilstand. Dette er ikke en funksjon levert av Anthropic — det er et interoperabilitetsmønster som vokser frem fordi team kjører flere agent-CLI-er side om side og ønsker en konsistent måte å overføre arbeid mellom dem (og mellom personer).
+
+## Slik fungerer det
+
+I Claude Code selv er mekanikken dokumentert og konkret:
+
+1. **Øktlagring og gjenopptak.** Hver økts transkripsjon lagres lokalt, og `claude --resume` (eller øktvelgeren i CLI-en) rekonstruerer samtalen. Gjenopptak gjenoppretter det meste av det du hadde, men enkelte flagg må oppgis på nytt, og tillatelsesmodus ved gjenopptak følger spesifikke regler (for eksempel gjenopptar `-p` i planmodus).
+2. **Omfanget til øktvelgeren.** Velgeren ser på tvers av økter i gjeldende prosjekt, men også på tvers av worktrees og andre prosjekter, og du kan gjenoppta via økt-ID eller navn — dette er det nærmeste man kommer en "øktkatalog" som overleveringsverktøy kan spørre mot.
+3. **Remote Control.** En kjørende lokal CLI-økt kan godta en tilkobling fra en annen enhet. Den tilkoblede enheten ser samme økttilstand; du kan forgrene en økt fra nettleseren, slik at en andre, uavhengig kopi fortsetter et annet sted. Remote Control har sin egen autorisasjonsmodell (fullomfangs innloggingstokener, Trusted Devices for Team-/Enterprise-organisasjoner) og eksplisitte begrensninger, snarere enn å være en generisk nettverksprotokoll.
+4. **Kontekstvinduet og komprimering.** Det som "overlever" en overlevering, er begrenset av det som overlever komprimering og det Claude Code selv skriver inn i konteksten (CLAUDE.md, autominne, regelfiler). Ethvert eksternt overleveringsverktøy som kopierer en transkripsjon, er fortsatt underlagt de samme kontekstvindu-begrensningene som et nativt gjenopptak.
+5. **Eksport og skripting.** Øktdata kan eksporteres og nås fra skript, og transkripsjoner har en kjent lagringsplassering — dette er integrasjonspunktet tredjeparts "bro"-prosjekter bruker: de leser transkripsjons-/øktformatet på disk i stedet for et offentlig overleveringsAPI, siden det per nå ikke finnes noen standardisert overleveringsprotokoll på tvers av CLI-er i dokumentasjonen.
+
+Det tredjeparts federeringsverktøy (ifølge GitHub-aktivitet) legger på toppen er: (a) oversettelse mellom ulike CLI-ers øktformater slik at en overlevering "ser nativ ut" for hvert verktøy, (b) ruting av en oppgave til hvilken leverandør/CLI som er tilgjengelig eller billigst, og (c) utløsermekanismer (webhooks, delte git-logger, polling) slik at én agents økt kan vekke en annen. Ingenting av dette er standardisert av Anthropic i dag — det bygges mot det hver CLI tilfeldigvis eksponerer (filer, flagg, lokale API-er).
+
+## Prøv det selv
+
+Direkte i Claude Code kan du overlevere en økt til en annen enhet uten tredjepartsverktøy:
+
+```bash
+# På laptopen: start en økt og slå på Remote Control
+claude
+/remote-control
+
+# På telefonen eller en annen maskin: koble til samme økt
+# (via Claude-mobilappen, eller en annen Remote Control-klient)
+# Du ser nå den aktive økten og kan styre den derfra
+
+# For å fortsette senere: gjenoppta med navn eller ID i stedet for å starte på nytt
+claude --resume my-feature-branch-session
+```
+
+For en overlevering på tvers av verktøy (f.eks. Claude Code → en annen agent-CLI) ser mønsteret som brukes av fellesskapets bro-verktøy omtrent slik ut:
+
+```bash
+# Eksporter/finn transkripsjonen til Claude Code-økten
+claude --resume  # bekreft økt-ID-en i velgeren
+
+# Et bro-verktøy leser transkripsjonen på disk og omformaterer
+# den som kontekst for målverktøyet (f.eks. Codex), og starter
+# deretter den andre CLI-en med denne konteksten forhåndslastet
+handoff-tool --from claude-code --session <id> --to codex
+```
+
+Behandle det andre eksempelet som en illustrasjon av mønsteret, ikke en Anthropic-støttet kommando — de eksakte flaggene avhenger av tredjepartsverktøyet.
+
+## Når du bør bruke det (og når ikke)
+
+Bruk nativ øktgjenopptak og Remote Control i Claude Code når du trenger å: fortsette arbeid på en annen enhet, la en kollega se eller styre en kjørende økt, eller forgrene en økt for å prøve en alternativ tilnærming uten å miste originalen. Dette er dokumenterte, vedlikeholdte funksjoner med definerte begrensninger og en autorisasjonsmodell.
+
+Vær forsiktig med tredjeparts overleverings-/federeringsverktøy på tvers av CLI-er: de avhenger av å lese interne transkripsjonsformater som ikke er et publisert, versjonert API, så de kan slutte å fungere ved oppdateringer av Claude Code. De befinner seg også utenfor Claude Codes tillatelses- og Trusted Device-modell, så et overleveringsverktøy som kan lese eller injisere økt-kontekst, representerer i praksis en ny tillitsgrense — vurder hva det kan få tilgang til før du peker det mot sensitive prosjekter. Hvis det egentlige behovet ditt er «fortsett der jeg slapp» eller «la noen andre se økten min», bruk de innebygde funksjonene først; bruk et federeringsverktøy kun når du faktisk trenger å flytte arbeid mellom *forskjellige* agentprodukter, ikke bare mellom enheter.
+
+## Kilder
+
+- https://code.claude.com/docs/en/sessions.md
+- https://code.claude.com/docs/en/remote-control.md
+- https://code.claude.com/docs/en/mobile.md
+- https://code.claude.com/docs/en/how-claude-code-works.md
+- https://code.claude.com/docs/en/platforms.md

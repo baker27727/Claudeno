@@ -1,0 +1,102 @@
+---
+title: "Turning Repeated Corrections into Claude Code Skills"
+description: "When you correct Claude Code the same way more than once, that correction is a signal to codify — as a CLAUDE.md rule or a reusable skill — instead of repeating it by hand every session."
+discoveredAt: "2026-09-01T09:49:18.124Z"
+updatedDate: "2026-12-10T21:45:16.869Z"
+author: "Claude Code Learn"
+trendScore: 0.606
+scoreBreakdown:
+  frequency: 0.5
+  recency: 0.899
+  engagement: 0.223
+  gap: 1
+tags:
+  - "Claude Code"
+  - "skills"
+  - "CLAUDE.md"
+  - "memory"
+  - "developer workflow"
+  - "configuration drift"
+sources:
+  - "https://code.claude.com/docs/en/memory.md"
+  - "https://code.claude.com/docs/en/best-practices.md"
+  - "https://code.claude.com/docs/en/claude-directory.md"
+relatedModules:
+  - "skills"
+  - "memory"
+  - "hooks"
+relatedUseCases: []
+relatedSkills: []
+draft: false
+# Verified against Claude Code 2.1.267
+---
+## Quick summary
+
+If you find yourself telling Claude Code the same thing over and over — "use our logging wrapper, not console.log", "always run the linter before committing", "don't touch the generated client" — that repetition is a signal. Instead of retyping the correction each session, you can codify it once as a CLAUDE.md rule, a scoped rule file, or a reusable skill. A growing cluster of community tools (config-drift-checker, drydock, RuleCheck) exists specifically to detect this pattern: configuration drift between what you keep correcting and what's actually written down.
+
+## What's new
+
+A recent Hacker News discussion ("Turn repeated coding-agent corrections into rules/skills") and several GitHub projects converge on the same observation: teams using coding agents routinely give the same correction multiple times across sessions because nothing captures it permanently. Tools like RuleCheck explicitly ask "does Claude Code follow your CLAUDE.md and AGENTS.md?" — checking whether written instructions are actually being followed, which is the flip side of the same problem: rules that exist but silently drift out of sync with behavior, or corrections that happen but never make it into a rule at all.
+
+This sits on top of capabilities Claude Code already documents: CLAUDE.md files, scoped rules under `.claude/rules/`, and skills as a first-class mechanism for packaging team procedures. The `best-practices` guidance explicitly tells teams to "put team procedures in skills" and to scope rules to one part of a codebase rather than letting a single CLAUDE.md grow unbounded. The emerging workflow — watch for repeated corrections, then promote them into a rule or skill — is a practical discipline for using these existing primitives, not a new product feature.
+
+## How it works
+
+The pattern has three concrete steps, each mapping to a documented Claude Code mechanism:
+
+1. **Detect repetition.** During a session, you notice you've typed a near-identical correction before — in this session, a past session, or a teammate's session (visible via shared CLAUDE.md edits or session transcripts). Tools like RuleCheck formalize this by auditing whether CLAUDE.md/AGENTS.md instructions are actually followed, surfacing cases where a stated rule is ignored — the inverse signal that something needs codifying.
+
+2. **Decide where it belongs.** Claude Code's `claude-directory` and `memory` docs distinguish several places to store standing instructions:
+   - **CLAUDE.md** — project- or user-level instructions loaded at session start, good for short, durable facts ("we use pnpm, not npm").
+   - **`.claude/rules/`** — scoped rule files with frontmatter, for instructions that apply only to part of a codebase (e.g., "don't modify `src/generated/`"), which keeps the root CLAUDE.md from growing unbounded.
+   - **Skills** — packaged, invocable procedures for anything more involved than a one-line fact: multi-step team procedures, checks, or workflows that Claude should run, not just remember.
+   - **Auto memory** — Claude Code can also save facts to memory automatically; you can audit and edit what it saved via `/memory`.
+
+3. **Enforce, don't just document.** The `best-practices` guidance distinguishes deterministic from non-deterministic instructions: a rule in CLAUDE.md is a suggestion Claude tries to follow, but for corrections that can't tolerate exceptions, the documented approach is to back them with a Stop hook or permission rule so the behavior is enforced mechanically rather than relying on Claude to remember and comply every time.
+
+The config-drift-checker / drydock class of tools automates step 1 at scale: instead of a human noticing "I've said this three times," they scan session history or diffs for recurring correction patterns and flag candidates for promotion into a rule or skill.
+
+## Hands-on example
+
+A typical loop looks like this across sessions:
+
+```
+# Session 1
+You: "Don't use console.log here, use our logger.info wrapper from src/utils/log.ts"
+Claude: *fixes it*
+
+# Session 3 (different feature, same correction)
+You: "Again — use logger.info, not console.log"
+Claude: *fixes it*
+
+# Instead of a 4th correction, codify it:
+You: "Add a rule: never use console.log/console.error in this repo,
+always use the logger wrapper from src/utils/log.ts. Put it in
+.claude/rules/logging.md scoped to src/**"
+```
+
+Claude Code writes a scoped rule file such as:
+
+```markdown
+---
+paths: ["src/**"]
+---
+# Logging
+
+Never use `console.log` or `console.error` directly.
+Always import and use `logger` from `src/utils/log.ts`.
+```
+
+For a multi-step procedure (not just a one-liner), promote it to a skill instead — e.g., a "release-checklist" skill that runs lint, tests, and changelog generation in order, so the next session invokes the skill rather than you re-explaining the steps.
+
+## When to use it (and when not to)
+
+Codify a correction when: it has come up more than once, it applies broadly enough to be worth the context cost of loading it every session, and it's stable (not likely to change next sprint). Scope it to the smallest relevant rule file rather than bloating a root CLAUDE.md — the `best-practices` docs warn against letting instruction files grow indiscriminately, since every loaded file costs context.
+
+Don't codify: one-off, context-specific corrections that won't recur; anything better enforced by a hook or permission rule because it must never be violated (documentation alone doesn't guarantee compliance); or vague stylistic preferences that are better handled by just restating them when relevant. Also be wary of over-automating detection — tools that scan for "repeated corrections" can surface false positives where two similar-sounding corrections actually belonged to different contexts; review before promoting anything to a standing rule or skill.
+
+## Sources
+
+- https://code.claude.com/docs/en/memory.md
+- https://code.claude.com/docs/en/best-practices.md
+- https://code.claude.com/docs/en/claude-directory.md

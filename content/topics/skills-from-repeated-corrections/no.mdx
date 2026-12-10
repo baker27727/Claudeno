@@ -1,0 +1,102 @@
+---
+title: "Gjør gjentatte rettelser om til Claude Code-skills"
+description: "Når du retter Claude Code på samme måte mer enn én gang, er det et tegn på at rettelsen bør kodifiseres — som en CLAUDE.md-regel eller en gjenbrukbar skill — i stedet for å gjentas manuelt hver økt."
+discoveredAt: "2026-09-01T09:49:18.124Z"
+updatedDate: "2026-12-10T21:45:16.869Z"
+author: "Claude Code Learn"
+trendScore: 0.606
+scoreBreakdown:
+  frequency: 0.5
+  recency: 0.899
+  engagement: 0.223
+  gap: 1
+tags:
+  - "Claude Code"
+  - "skills"
+  - "CLAUDE.md"
+  - "memory"
+  - "developer workflow"
+  - "configuration drift"
+sources:
+  - "https://code.claude.com/docs/en/memory.md"
+  - "https://code.claude.com/docs/en/best-practices.md"
+  - "https://code.claude.com/docs/en/claude-directory.md"
+relatedModules:
+  - "skills"
+  - "memory"
+  - "hooks"
+relatedUseCases: []
+relatedSkills: []
+draft: false
+# Verified against Claude Code 2.1.267
+---
+## Kort oppsummert
+
+Hvis du stadig gjentar den samme beskjeden til Claude Code — «bruk logger-wrapperen vår, ikke console.log», «kjør alltid linteren før commit», «ikke rør den genererte klienten» — er det et tydelig signal. I stedet for å skrive rettelsen på nytt hver økt, kan du kodifisere den én gang som en CLAUDE.md-regel, en avgrenset regelfil, eller en gjenbrukbar skill. En voksende klynge community-verktøy (config-drift-checker, drydock, RuleCheck) finnes nettopp for å oppdage dette mønsteret: konfigurasjonsdrift mellom det du stadig retter på, og det som faktisk står skrevet ned.
+
+## Hva er nytt
+
+En fersk Hacker News-diskusjon («Turn repeated coding-agent corrections into rules/skills») og flere GitHub-prosjekter peker mot samme observasjon: team som bruker kodeagenter gir ofte den samme rettelsen flere ganger på tvers av økter, fordi ingenting fanger den opp permanent. Verktøy som RuleCheck spør eksplisitt «følger Claude Code faktisk CLAUDE.md og AGENTS.md?» — og sjekker om nedskrevne instrukser faktisk blir fulgt, som er baksiden av samme problem: regler som finnes, men stille driver ut av synk med atferd, eller rettelser som skjer, men aldri blir til en regel.
+
+Dette bygger på funksjonalitet Claude Code allerede dokumenterer: CLAUDE.md-filer, avgrensede regler under `.claude/rules/`, og skills som en førsteklasses mekanisme for å pakke teamprosedyrer. Dokumentasjonen for beste praksis sier eksplisitt at team bør «legge teamprosedyrer i skills» og avgrense regler til én del av kodebasen i stedet for å la én CLAUDE.md vokse ukontrollert. Arbeidsflyten som vokser frem — se etter gjentatte rettelser, og løft dem opp til en regel eller skill — er en praktisk disiplin for å bruke disse eksisterende byggeklossene, ikke en ny produktfunksjon.
+
+## Slik fungerer det
+
+Mønsteret har tre konkrete steg, hvert knyttet til en dokumentert Claude Code-mekanisme:
+
+1. **Oppdag repetisjon.** Under en økt legger du merke til at du har skrevet en nesten identisk rettelse før — i denne økten, en tidligere økt, eller en kollegas økt (synlig via delte CLAUDE.md-endringer eller økt-transkripsjoner). Verktøy som RuleCheck formaliserer dette ved å revidere om CLAUDE.md/AGENTS.md-instrukser faktisk følges, og avdekke tilfeller der en oppgitt regel ignoreres — det omvendte signalet om at noe trenger å kodifiseres.
+
+2. **Bestem hvor det hører hjemme.** Claude Code sin dokumentasjon for katalogstruktur og minne skiller mellom flere steder å lagre stående instrukser:
+   - **CLAUDE.md** — prosjekt- eller brukernivå-instrukser som lastes ved øktstart, bra for korte, varige fakta («vi bruker pnpm, ikke npm»).
+   - **`.claude/rules/`** — avgrensede regelfiler med frontmatter, for instrukser som bare gjelder deler av kodebasen (f.eks. «ikke endre `src/generated/`»), som hindrer rot-CLAUDE.md fra å vokse ukontrollert.
+   - **Skills** — pakkede, påkallbare prosedyrer for alt som er mer involvert enn ett enkelt faktum: flerstegs teamprosedyrer, sjekker eller arbeidsflyter Claude skal kjøre, ikke bare huske.
+   - **Auto-minne** — Claude Code kan også lagre fakta i minnet automatisk; du kan revidere og redigere det som er lagret via `/memory`.
+
+3. **Håndhev, ikke bare dokumenter.** Dokumentasjonen for beste praksis skiller deterministiske fra ikke-deterministiske instrukser: en regel i CLAUDE.md er et forslag Claude prøver å følge, men for rettelser som ikke tåler unntak, er den dokumenterte tilnærmingen å støtte dem med en Stop-hook eller tillatelsesregel, slik at atferden håndheves mekanisk i stedet for å stole på at Claude husker og etterlever hver gang.
+
+Verktøyklassen config-drift-checker / drydock automatiserer steg 1 i stor skala: i stedet for at et menneske merker «jeg har sagt dette tre ganger», skanner de øktlogg eller differ etter tilbakevendende rettelsesmønstre og flagger kandidater for å løftes til en regel eller skill.
+
+## Prøv det selv
+
+En typisk løkke ser slik ut på tvers av økter:
+
+```
+# Økt 1
+Du: "Ikke bruk console.log her, bruk logger.info-wrapperen vår fra src/utils/log.ts"
+Claude: *retter det*
+
+# Økt 3 (annen funksjon, samme rettelse)
+Du: "Igjen — bruk logger.info, ikke console.log"
+Claude: *retter det*
+
+# I stedet for en 4. rettelse, kodifiser den:
+Du: "Legg til en regel: aldri bruk console.log/console.error i dette repoet,
+bruk alltid logger-wrapperen fra src/utils/log.ts. Legg den i
+.claude/rules/logging.md avgrenset til src/**"
+```
+
+Claude Code skriver en avgrenset regelfil slik som:
+
+```markdown
+---
+paths: ["src/**"]
+---
+# Logging
+
+Bruk aldri `console.log` eller `console.error` direkte.
+Importer og bruk alltid `logger` fra `src/utils/log.ts`.
+```
+
+For en flerstegs prosedyre (ikke bare én setning), løft den til en skill i stedet — f.eks. en «release-checklist»-skill som kjører lint, tester og changelog-generering i rekkefølge, slik at neste økt påkaller skillen i stedet for at du må forklare stegene på nytt.
+
+## Når du bør bruke det (og når ikke)
+
+Kodifiser en rettelse når: den har dukket opp mer enn én gang, den er bred nok til at kontekstkostnaden ved å laste den hver økt er verdt det, og den er stabil (ikke sannsynlig å endres neste sprint). Avgrens den til den minste relevante regelfilen i stedet for å blåse opp en rot-CLAUDE.md — dokumentasjonen for beste praksis advarer mot å la instruksjonsfiler vokse ukritisk, siden hver lastet fil koster kontekst.
+
+Ikke kodifiser: engangsrettelser som er kontekstspesifikke og ikke vil gjenta seg; alt som er bedre håndhevet av en hook eller tillatelsesregel fordi det aldri må brytes (dokumentasjon alene garanterer ikke etterlevelse); eller vage stilistiske preferanser som er bedre håndtert ved bare å gjenta dem når relevant. Vær også forsiktig med å overautomatisere deteksjonen — verktøy som skanner etter «gjentatte rettelser» kan avdekke falske positiver der to tilsynelatende like rettelser egentlig hørte til ulike kontekster; gjennomgå før du løfter noe til en stående regel eller skill.
+
+## Kilder
+
+- https://code.claude.com/docs/en/memory.md
+- https://code.claude.com/docs/en/best-practices.md
+- https://code.claude.com/docs/en/claude-directory.md

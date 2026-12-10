@@ -1,0 +1,102 @@
+---
+title: "Federating Claude Code Sessions: Handoff and Context Bridging Across Tools"
+description: "An emerging pattern lets developers hand off a Claude Code session to another CLI or device, carrying conversation context, state, and permissions with it. This article covers how session resumption and remote control work today, and what the community is building on top."
+discoveredAt: "2026-09-01T09:49:18.124Z"
+updatedDate: "2026-12-10T21:44:16.632Z"
+author: "Claude Code Learn"
+trendScore: 0.64
+scoreBreakdown:
+  frequency: 0.5
+  recency: 0.971
+  engagement: 0.288
+  gap: 1
+tags:
+  - "claude-code"
+  - "sessions"
+  - "interoperability"
+  - "remote-control"
+  - "context-window"
+  - "cli"
+  - "agent-sdk"
+sources:
+  - "https://code.claude.com/docs/en/sessions.md"
+  - "https://code.claude.com/docs/en/remote-control.md"
+  - "https://code.claude.com/docs/en/mobile.md"
+  - "https://code.claude.com/docs/en/how-claude-code-works.md"
+  - "https://code.claude.com/docs/en/platforms.md"
+relatedModules:
+  - "cli-basics"
+  - "checkpointing"
+  - "memory"
+  - "headless-mode"
+relatedUseCases: []
+relatedSkills: []
+draft: false
+# Verified against Claude Code 2.1.267
+---
+## Quick summary
+
+A handful of community projects (such as jk-handoff, easy-webbridge, and codex-provider-hub on GitHub) are trying to make session handoff between coding agents — Claude Code, Codex, and others — work like a standard protocol instead of a one-off hack. The underlying need is real: Claude Code already lets you resume, fork, and remote-control a session across devices, but moving a session *between different CLI tools or providers* is still an unofficial, DIY affair. This article explains what Claude Code supports natively today, and where the "federation" layer that third-party tools are building actually sits.
+
+## What's new
+
+Claude Code's own docs describe several first-party mechanisms for continuing a session outside its original context: resuming a session (including a running background session), forking a session from the browser, and Remote Control, which lets you connect to a running CLI session from another device and see what's happening live. Mobile support extends this further — you can start and monitor cloud sessions from a phone, or continue a local session via Remote Control, including push notifications when Claude needs input.
+
+Separately, GitHub activity shows developers building *cross-tool* equivalents of this: projects explicitly targeting handoff between Claude Code, Codex, and other CLI agents, multi-provider routing hubs, and "bridge" tools that normalize how different agent CLIs expose session state. This is not an Anthropic-shipped feature — it's an interoperability pattern emerging because teams run multiple agent CLIs side by side and want a consistent way to pass work between them (and between people).
+
+## How it works
+
+Within Claude Code itself, the mechanics are documented and concrete:
+
+1. **Session storage and resumption.** Each session's transcript is stored locally, and `claude --resume` (or the in-CLI session picker) reconstructs the conversation. Resuming restores most of what you had, but certain flags must be passed again, and permission mode on resume follows specific rules (for example, `-p` resumes in plan mode).
+2. **Session picker scope.** The picker looks across sessions in the current project, but also across worktrees and other projects, and you can resume by session ID or name — this is the closest thing to a "session directory" for handoff tooling to query.
+3. **Remote Control.** A running local CLI session can accept a connection from another device. The connected device sees the same session state; you can fork a session from the browser, meaning a second, independent copy continues elsewhere. Remote Control has its own authorization model (full-scope login tokens, Trusted Devices for Team/Enterprise orgs) and explicit limitations, rather than being a generic network protocol.
+4. **The context window and compaction.** What "survives" a handoff is bounded by what survives compaction and what Claude Code itself writes into context (CLAUDE.md, auto memory, rule files). Any external handoff tool that copies a transcript is still subject to the same context-window limits as a native resume.
+5. **Export and scripting.** Session data can be exported and accessed from scripts, and transcripts have a known storage location — this is the integration point third-party "bridge" projects use: they read the on-disk transcript/session format rather than a public handoff API, since no standardized cross-CLI handoff protocol currently exists in the docs.
+
+What third-party federation tools (per GitHub activity) are layering on top is: (a) translating between different CLIs' session formats so a handoff "looks native" to each tool, (b) routing a task to whichever provider/CLI is available or cheapest, and (c) triggering mechanisms (webhooks, shared git ledgers, polling) so one agent's session can wake another. None of this is standardized by Anthropic today — it's built against whatever each CLI exposes (files, flags, local APIs).
+
+## Hands-on example
+
+Natively, you can hand a session to another device without any third-party tooling:
+
+```bash
+# On your laptop: start a session and enable Remote Control
+claude
+/remote-control
+
+# On your phone or another machine: connect to the same session
+# (via the Claude mobile app, or another Remote Control client)
+# You now see the live session and can steer it from there
+
+# To continue later, resume by name or ID instead of starting fresh
+claude --resume my-feature-branch-session
+```
+
+For a cross-tool handoff (e.g., Claude Code → another agent CLI), the pattern used by community bridge tools looks roughly like:
+
+```bash
+# Export/locate the Claude Code session transcript
+claude --resume  # confirm the session ID in the picker
+
+# A bridge tool reads the on-disk transcript and reformats it
+# as context for the target tool (e.g., Codex), then launches
+# the other CLI with that context pre-loaded
+handoff-tool --from claude-code --session <id> --to codex
+```
+
+Treat the second example as illustrative of the pattern, not an Anthropic-supported command — the exact flags depend on the third-party tool.
+
+## When to use it (and when not to)
+
+Use native Claude Code session resumption and Remote Control when you need to: pick up work on another device, let a teammate watch or steer a running session, or fork a session to try an alternative approach without losing the original. These are documented, maintained features with defined limitations and an authorization model.
+
+Be cautious with third-party cross-CLI handoff/federation tools: they depend on reading internal transcript formats that aren't a published, versioned API, so they can break on Claude Code updates. They also sit outside Claude Code's permission and Trusted Device model, so a handoff tool that can read or inject session context is effectively a new trust boundary — review what it can access before pointing it at sensitive projects. If your real need is "resume where I left off" or "let someone else see my session," reach for the built-in features first; reach for a federation tool only when you genuinely need to move work between *different* agent products, not just between devices.
+
+## Sources
+
+- https://code.claude.com/docs/en/sessions.md
+- https://code.claude.com/docs/en/remote-control.md
+- https://code.claude.com/docs/en/mobile.md
+- https://code.claude.com/docs/en/how-claude-code-works.md
+- https://code.claude.com/docs/en/platforms.md
