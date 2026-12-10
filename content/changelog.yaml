@@ -1,3 +1,17 @@
+- id: "2.1.341"
+  version: "2.1.341"
+  date: "2026-12-10"
+  entry:
+    en: "Added customHeadersHelper setting for MCP servers and plugins to add HTTP
+      headers (e.g., short-lived tokens) to model requests. Fixed remote MCP
+      servers asking for sign-in after multiple concurrent sessions, and
+      improved MCP server loading speed on Windows."
+    no: "Lagt til innstilling for customHeadersHelper for MCP-tjenere og plugins til
+      å legge til HTTP-overskrifter (f.eks. kortvarige tokens) til
+      modellforespørsler. Fikset at fjerne MCP-tjenere ber om pålogging igjen
+      etter flere samtidige økter, og forbedret innlastingshastigheten for
+      MCP-tjenere på Windows."
+  sources: []
 - id: "2.1.267"
   version: "2.1.267"
   date: "2026-09-10"

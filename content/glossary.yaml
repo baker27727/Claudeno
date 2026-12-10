@@ -427,3 +427,9 @@
   note: "Flag to control system prompt reuse behavior; `off` renders fresh on
     every request instead of caching from conversation (new in 2.1.267); kept as
     English command identifier"
+- id: "customheadershelper"
+  en: "customHeadersHelper"
+  no: "customHeadersHelper"
+  note: "Setting for MCP servers and plugins specifying a command to add HTTP
+    headers (e.g., short-lived tokens) to model requests (new in 2.1.341); kept
+    as English configuration identifier"
