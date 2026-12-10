@@ -6,7 +6,7 @@ summary:
   en: "Create, read, edit and manipulate Word (.docx) and Word template (.dotx)
     documents — generate new documents with docx-js, or unpack/edit/repack raw
     XML for tracked changes, comments, images and find-and-replace."
-  no: "Opprett, les, rediger og manipuler Word-dokumenter (.docx) og Word-malene
+  no: "Opprett, les, rediger og manipuler Word-dokumenter (.docx) og Word-maler
     (.dotx) — generer nye dokumenter med docx-js, eller pakk ut/rediger/pakk inn
     rå XML for sporede endringer, kommentarer, bilder og søk-og-erstatt."
 categories:
@@ -28,8 +28,8 @@ permissions:
   - "file-write"
 relatedSkills: []
 relatedModules: []
-lastVerified: "2026-09-11"
-verifiedVersion: "2.1.211"
+lastVerified: "2026-12-10"
+verifiedVersion: "2.1.267"
 rubric:
   docs: 5
   safety: 4

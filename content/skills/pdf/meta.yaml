@@ -4,15 +4,15 @@ title:
   no: "PDF-skill for Claude Code"
 summary:
   en: "Work with PDF files inside Claude Code: extract text, merge, split, OCR,
-    and more."
-  no: "Jobb med PDF-filer inne i Claude Code: trekk ut tekst, slå sammen, del, OCR
-    og mer."
+    fill forms, and more."
+  no: "Jobb med PDF-filer inne i Claude Code: trekk ut tekst, slå sammen, del,
+    OCR, fyll skjemaer og mer."
 categories:
   - "documents"
 source:
   repo: "anthropics/skills"
   path: "skills/pdf/SKILL.md"
-  license: "Proprietary. LICENSE.txt has complete terms"
+  license: "Complete terms in LICENSE.txt"
 install:
   command: "npx skills add anthropics/skills/pdf"
 maturity: "official"
@@ -24,8 +24,8 @@ permissions:
 relatedSkills: []
 relatedModules:
   - "getting-started"
-lastVerified: "2026-09-11"
-verifiedVersion: "2.1.207"
+lastVerified: "2026-12-10"
+verifiedVersion: "2.1.267"
 rubric:
   docs: 5
   safety: 4
