@@ -3,10 +3,10 @@ title:
   en: "PDF skill for Claude Code"
   no: "PDF-skill for Claude Code"
 summary:
-  en: "Work with PDF files inside Claude Code: extract text, merge, split, OCR,
-    and more."
-  no: "Jobb med PDF-filer inne i Claude Code: trekk ut tekst, slå sammen, del, OCR
-    og mer."
+  en: "Work with PDF files in Claude Code: extract text, merge, split, OCR, and
+    more."
+  no: "Jobb med PDF-filer i Claude Code: trekk ut tekst, slå sammen, del, OCR og
+    mer."
 categories:
   - "documents"
 source:
@@ -24,8 +24,8 @@ permissions:
 relatedSkills: []
 relatedModules:
   - "getting-started"
-lastVerified: "2026-09-11"
-verifiedVersion: "2.1.207"
+lastVerified: "2026-12-11"
+verifiedVersion: "2.1.267"
 rubric:
   docs: 5
   safety: 4
