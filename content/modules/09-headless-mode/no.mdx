@@ -161,3 +161,7 @@ Lagt til `/reload-plugins`-kommando til hodeløse økter, og gjort den tilgjenge
 ## Nytt i v2.1.267
 
 Reparert gjenopptaking av en stor økt (transkripsjon over 5 MB): parallelle verktøykall og deres hook-utdata blir ikke lenger droppet fra den gjeninnlastede samtalen. Reparert `/login` på maskiner hvis administrerte innstillinger krever innlogging via Claude apps gateway: Esc lukker nå dialogen i stedet for å ikke gjøre noe.
+
+## Nytt i v2.1.341
+
+Hodeløse økter har nå forbedret oppstartsferd: npm 12-installasjoner rapporterer klarere feilmeldinger med gjenopprettingskommandoer, og PowerShell-kommandoer starter raskere på Bedrock, Vertex og Foundry. Bruk `CLAUDE_CODE_DISABLE_SHELL_HEAD_START=1` for å deaktivere shell-startopptimiingen hvis det er nødvendig.

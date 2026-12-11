@@ -1,3 +1,23 @@
+- id: "2.1.341"
+  version: "2.1.341"
+  date: "2026-12-11"
+  entry:
+    en: "Added sandbox.allowNewRepositories for macOS to allow cloned/created git
+      repositories. Enhanced OpenTelemetry logging with OTEL_LOG_SYSTEM_PROMPTS
+      and improved error tracking. Fixed critical issues with message handling,
+      file editing, MCP server tool visibility, and sandbox behavior on
+      Linux/macOS. Improved npm 12 install error reporting and PowerShell
+      command startup timing on Bedrock/Vertex/Foundry. Changed auto mode to
+      check script edits from hooks and improved plugin validation reporting."
+    no: "Lagt til sandbox.allowNewRepositories for macOS for å tillate
+      klonede/opprettede git-kodelager. Forbedret OpenTelemetry-logging med
+      OTEL_LOG_SYSTEM_PROMPTS og forbedret feilsporing. Fikset kritiske
+      problemer med meldingshåndtering, filredigering, MCP-tjeneres
+      verktøysyndlighet og sandkasseatferd på Linux/macOS. Forbedret npm
+      12-installasjonsfeilrapportering og PowerShell-kommandostartingstiming på
+      Bedrock/Vertex/Foundry. Endret auto-modus for å sjekke skriptediteringer
+      fra hooks og forbedret plugin-valideringsrapportering."
+  sources: []
 - id: "2.1.267"
   version: "2.1.267"
   date: "2026-09-10"

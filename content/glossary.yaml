@@ -427,3 +427,21 @@
   note: "Flag to control system prompt reuse behavior; `off` renders fresh on
     every request instead of caching from conversation (new in 2.1.267); kept as
     English command identifier"
+- id: "sandbox.allownewrepositories"
+  en: "sandbox.allowNewRepositories"
+  no: "sandbox.allowNewRepositories"
+  note: "macOS settings key allowing sandboxed commands to clone or create git
+    repositories inside projects (new in 2.1.346); kept as English configuration
+    identifier"
+- id: "otel_log_system_prompts"
+  en: "OTEL_LOG_SYSTEM_PROMPTS"
+  no: "OTEL_LOG_SYSTEM_PROMPTS"
+  note: "Environment variable enabling custom and appended system prompts on
+    OpenTelemetry trace spans in terminal and SDK sessions; off by default (new
+    in 2.1.346); kept as English environment variable identifier"
+- id: "tools.listchanged"
+  en: "tools.listChanged"
+  no: "tools.listChanged"
+  note: "MCP server declaration that notifies Claude Code when the server's
+    available tools have changed, enabling immediate tool list refresh without
+    reconnection (new in 2.1.346); kept as English code identifier"
