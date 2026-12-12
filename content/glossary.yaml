@@ -427,3 +427,19 @@
   note: "Flag to control system prompt reuse behavior; `off` renders fresh on
     every request instead of caching from conversation (new in 2.1.267); kept as
     English command identifier"
+- id: "tools.listchanged"
+  en: "tools.listChanged"
+  no: "tools.listChanged"
+  note: "MCP server capability declaration signaling that the server's tool
+    definitions have changed, prompting Claude to reconnect and fetch updated
+    definitions."
+- id: "otel_log_system_prompts"
+  en: "OTEL_LOG_SYSTEM_PROMPTS"
+  no: "OTEL_LOG_SYSTEM_PROMPTS"
+  note: "Environment variable that puts custom and appended system prompts on
+    OpenTelemetry trace spans in terminal and SDK sessions; off by default."
+- id: "claude_code_enable_fine_grained_tool_streaming"
+  en: "CLAUDE_CODE_ENABLE_FINE_GRAINED_TOOL_STREAMING"
+  no: "CLAUDE_CODE_ENABLE_FINE_GRAINED_TOOL_STREAMING"
+  note: "Environment variable to disable fine-grained (line-by-line) tool
+    streaming on AWS GovCloud Bedrock; default is enabled."

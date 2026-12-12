@@ -210,3 +210,7 @@ Nytt i 2.1.261: bashOutputMaxChars- og taskOutputMaxChars-innstillinger lar deg 
 ## Nytt i v2.1.267
 
 Den nye `maxEffortLevel`-innstillingen (øverst eller per modell under `modelSettings`) begrenser innsatsnivået på alle leverandører, inkludert Bedrock, Vertex og Foundry; brukere kan fortsatt velge et lavere nivå. Administrerte innstillinger for `allowedHttpHookUrls`, `httpHookAllowedEnvVars` og `allowedChannelPlugins` tillater nå korrekt ingenting (i stedet for alt) når de ikke kan leses.
+
+## Nytt i v2.1.346
+
+Claude Code sporer nå OpenTelemetry-statistikk mer omfattende. Den nye miljøvariabelen `OTEL_LOG_SYSTEM_PROMPTS` legger egendefinerte og tilhørende systemledetekster på sporpunkter (av som standard), `OTEL_LOG_TOOL_DETAILS` inkluderer nå verktøynavn som tilbys modellen, og feildetaljer (`error.type`, forespørselsinnstillinger og verktøynavn) legges til sporpunkter. Mislykkede vendinger markeres med feilvstatus, så gjennomgå kontrollpanelene og varslingene dine som teller feil.

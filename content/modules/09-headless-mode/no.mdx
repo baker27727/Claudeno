@@ -161,3 +161,7 @@ Lagt til `/reload-plugins`-kommando til hodeløse økter, og gjort den tilgjenge
 ## Nytt i v2.1.267
 
 Reparert gjenopptaking av en stor økt (transkripsjon over 5 MB): parallelle verktøykall og deres hook-utdata blir ikke lenger droppet fra den gjeninnlastede samtalen. Reparert `/login` på maskiner hvis administrerte innstillinger krever innlogging via Claude apps gateway: Esc lukker nå dialogen i stedet for å ikke gjøre noe.
+
+## Nytt i v2.1.346
+
+Hodeløse økter har nå bedre støtte for lange tidsgrenser og forbedret oppstartytelse. Kommandoer med tidsgrenser over 10 minutter ble tidligere stoppet tidlig i `claude -p` og Agent SDK; dette er nå fikset. I tillegg blir lange filskrivinger nå vist etter hvert som de gjøres på Bedrock-endepunkter i AWS GovCloud (konfigurerbar via `CLAUDE_CODE_ENABLE_FINE_GRAINED_TOOL_STREAMING`).

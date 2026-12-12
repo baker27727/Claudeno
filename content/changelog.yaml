@@ -1,3 +1,20 @@
+- id: "2.1.346"
+  version: "2.1.346"
+  date: "2026-12-12"
+  entry:
+    en: "Version 2.1.346 brings enhanced OpenTelemetry observability with system
+      prompt logging and improved error tracking; better MCP server
+      interoperability including tool-change signaling and form support; fixed
+      issues with long-running headless commands, hook interruptions, and
+      cross-session workflows; and numerous stability improvements across macOS,
+      Linux, Windows, and cloud sessions."
+    no: "Versjon 2.1.346 bringer forbedret OpenTelemetry-observerbarhet med
+      systemledetekstlogging og forbedret feilsporing; bedre
+      MCP-tjenerinteroperabilitet inkludert signalering av verktøyendring og
+      skjemastøtte; fikset problemer med langvarige hodeløse kommandoer,
+      hook-avbrudd og kryssøkt-arbeidsflyter; og mange stabilitetsforbedrelser
+      på tvers av macOS, Linux, Windows og skyøkter."
+  sources: []
 - id: "2.1.267"
   version: "2.1.267"
   date: "2026-09-10"

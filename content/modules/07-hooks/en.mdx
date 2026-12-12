@@ -161,3 +161,7 @@ Two new hook events are now available: `PreModelSwitch` and `PostModelSwitch`. T
 ## What's new in v2.1.252
 
 Two new hook events are now available: `PreModelSwitch` (fires before a model switch and lets you block, confirm, or annotate it) and `PostModelSwitch` (fires after a model switch completes). Additionally, `SessionStart` resume hooks now receive session staleness and the estimated re-cache cost.
+
+## What's new in v2.1.346
+
+Built-in commands such as `/plan` and `/goal` were sometimes running twice when a new message interrupted a `UserPromptSubmit` hook; this is now fixed. Additionally, `InstructionsLoaded` hooks now fire correctly when Claude reads a file from a subfolder's `AGENTS.md`.
