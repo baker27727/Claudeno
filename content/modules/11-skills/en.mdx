@@ -124,3 +124,7 @@ Use the new `/skill-doctor` slash command in 2.1.261 to audit your loaded skills
 ## What's new in v2.1.263
 
 Use `/skill-doctor` (added in 2.1.261) to audit which loaded skills remain unused and their context token costs, helping you optimize your skill configuration.
+
+## What's new in v2.1.346
+
+Claude Code 2.1.346 fixes skills with `context: fork` to now report success correctly when their agent hits `maxTurns`, or when `general-purpose` runs because their agent wasn't loaded. File permissions for tools like `cp` and `sed` are also improved: they no longer ask for permission to edit files in skill, agent, command, or `--plugin-dir` folders when they only need to read them.

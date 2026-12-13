@@ -123,3 +123,7 @@ Bruk den nye `/skill-doctor`-slash-kommandoen i 2.1.261 for å revidere dine inn
 ## Nytt i v2.1.263
 
 Bruk `/skill-doctor` (lagt til i 2.1.261) for å kontrollere hvilke lasting skills som forblir ubrukt og deres konteksttoken-kostnader, noe som hjelper deg med å optimalisere skill-konfigurasjonen din.
+
+## Nytt i v2.1.346
+
+Claude Code 2.1.346 fikser skills med `context: fork` slik at de nå rapporterer suksess korrekt når deres agent når `maxTurns`, eller når `general-purpose` kjører fordi deres agent ikke ble lastet. Filmapper-tillatelser for verktøy som `cp` og `sed` forbedres også: de ber ikke lenger om tillatelse til å redigere filer i skill-, agent-, kommando- eller `--plugin-dir`-mapper når de bare trenger å lese dem.

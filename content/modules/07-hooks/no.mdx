@@ -168,3 +168,7 @@ To nye hook-hendelser er nå tilgjengelige: `PreModelSwitch` og `PostModelSwitch
 ## Nytt i v2.1.252
 
 To nye hook-ereignisse er nå tilgjengelige: `PreModelSwitch` (aktiveres før en modellbytting og lar deg blokkere, bekrefte eller merke den) og `PostModelSwitch` (aktiveres etter at en modellbytting er fullført). I tillegg mottar `SessionStart` resume-hooks nå økt-foreldelse og den estimerte omlagringskostnaden.
+
+## Nytt i v2.1.346
+
+Claude Code 2.1.346 fikser en feil der innebygde hooks som `UserPromptSubmit` ville kjøre to ganger når en ny melding avbryter oppsettet. Det forbedrer også hook-kjøring i bakgrunns- og forgrunnprosjektinnstillinger, og forhindrer at setup- eller Stop-hooks kjører samtidig når de er oppført på begge steder.

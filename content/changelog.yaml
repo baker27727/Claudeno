@@ -1,3 +1,17 @@
+- id: "2.1.346"
+  version: "2.1.346"
+  date: "2026-12-13"
+  entry:
+    en: "Claude Code 2.1.346 adds sandbox.allowNewRepositories for macOS, improves
+      plugin uninstall warnings, fixes skill and hook execution issues, and
+      enhances MCP server tool change detection. It also refines file permission
+      prompts for read-only operations in skill and configuration directories."
+    no: "Claude Code 2.1.346 legger til sandbox.allowNewRepositories for macOS,
+      forbedrer plugin-avinstallingsadvarsler, fikser skill- og
+      hook-kjøringsproblemer, og forbedrer MCP-server-verktøyendringdeteksjon.
+      Det raffinerer også filtilatelser-meldinger for skrivebeskyttede
+      operasjoner i skill- og konfigurasjonsmapper."
+  sources: []
 - id: "2.1.267"
   version: "2.1.267"
   date: "2026-09-10"

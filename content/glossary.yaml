@@ -427,3 +427,8 @@
   note: "Flag to control system prompt reuse behavior; `off` renders fresh on
     every request instead of caching from conversation (new in 2.1.267); kept as
     English command identifier"
+- id: "sandbox.allownewrepositories"
+  en: "sandbox.allowNewRepositories"
+  no: "sandbox.allowNewRepositories"
+  note: "macOS settings key allowing sandboxed commands to clone or create git
+    repositories; kept as English configuration identifier (new in 2.1.346)"

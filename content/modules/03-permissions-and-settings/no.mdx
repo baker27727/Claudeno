@@ -210,3 +210,7 @@ Nytt i 2.1.261: bashOutputMaxChars- og taskOutputMaxChars-innstillinger lar deg 
 ## Nytt i v2.1.267
 
 Den nye `maxEffortLevel`-innstillingen (øverst eller per modell under `modelSettings`) begrenser innsatsnivået på alle leverandører, inkludert Bedrock, Vertex og Foundry; brukere kan fortsatt velge et lavere nivå. Administrerte innstillinger for `allowedHttpHookUrls`, `httpHookAllowedEnvVars` og `allowedChannelPlugins` tillater nå korrekt ingenting (i stedet for alt) når de ikke kan leses.
+
+## Nytt i v2.1.346
+
+Claude Code 2.1.346 legger til `sandbox.allowNewRepositories` for macOS, som tillater sandkasse-kommandoer å klone eller opprette git-kodelager inne i prosjektet ditt. Det forbedrer også advarslinger for plugin-avinstallasjon for å varsle deg når et plugins lagrede alternativer eller hemmeligheter kanskje ikke har blitt fullstendig slettet, med veiledning om neste trinn.
