@@ -66,3 +66,9 @@ Requires `openpyxl`, `pandas`, and `markitdown` (Python, normally preinstalled �
 - `.xlsm` macros are dropped on load unless `keep_vba=True` is passed explicitly.
 - Merged cells only accept writes to the top-left anchor cell; other cells in the range are read-only.
 - This skill is not appropriate when the deliverable is a Word document, HTML report, standalone script, database pipeline, or Google Sheets API integration — even if tabular data is involved.
+
+## Source update
+
+**When to trigger this skill:** Use it whenever a spreadsheet file (`.xlsx`, `.xlsm`, `.xltx`, `.csv`, `.tsv`) is the primary deliverable — including opening, reading, editing, creating from scratch, or converting between tabular formats. Trigger even when the user casually references a file by name or path ("the xlsx in my downloads"). Also trigger for cleaning messy tabular data (misplaced headers, junk rows, malformed structure) into proper spreadsheets. Do *not* trigger when the primary deliverable is a Word document, HTML report, standalone Python script, database pipeline, or Google Sheets API integration, even if tabular data is involved.
+
+**Before shipping any formulas:** verify 2–3 sample formulas against expected values to catch off-by-one ranges or wrong cell references, which a clean recalculation cannot detect. Use `recalc.py` to prove zero formula errors, then spot-check the actual numbers.

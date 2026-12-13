@@ -66,3 +66,9 @@ Krever `openpyxl`, `pandas` og `markitdown` (Python, normalt forhåndsinstallert
 - `.xlsm`-makroer forsvinner ved innlasting med mindre `keep_vba=True` angis eksplisitt.
 - Sammenslåtte celler godtar kun skriving til øverste venstre ankercelle; andre celler i området er skrivebeskyttet.
 - Denne ferdigheten passer ikke når leveransen er et Word-dokument, en HTML-rapport, et frittstående skript, en databasepipeline, eller integrasjon mot Google Sheets API — selv om tabelldata er involvert.
+
+## Oppdatering fra kilde
+
+**Når skal du utløse denne ferdigheten:** Bruk den når et regnearkfil (`.xlsx`, `.xlsm`, `.xltx`, `.csv`, `.tsv`) er den primære leveransen — inkludert åpning, lesing, redigering, opprettelse fra bunnen av eller konvertering mellom tabellformater. Utløs selv når brukeren flyktig refererer til en fil ved navn eller bane ("xlsx-en i nedlastingene mine"). Utløs også for å rydde opp i rotete tabelldata (feilplasserte overskrifter, søppelrader, malformert struktur) til ordentlige regneark. Utløs *ikke* når den primære leveransen er et Word-dokument, en HTML-rapport, et frittstående Python-skript, en databasepipeline eller Google Sheets API-integrasjon, selv om tabelldata er involvert.
+
+**Før du leverer formler:** verifiser 2–3 eksempelformler mot forventede verdier for å oppdage områder som er forskjøvet eller feilaktige cellreferanser, som en ren omregning ikke kan oppdage. Bruk `recalc.py` til å bevise null formelfeil, og sjekk deretter faktiske tall.
