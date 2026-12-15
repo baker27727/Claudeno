@@ -211,3 +211,7 @@ Added in 2.1.260: Use /diff to open a diff panel showing uncommitted changes bes
 ## What's new in v2.1.267
 
 The `--system-prompt-snapshot off` flag now renders the system prompt fresh on every request instead of reusing the conversation's recorded prompt, useful for iterating on prompt text.
+
+## What's new in v2.1.347
+
+New in 2.1.347: `/eval-builder` (beta on paid Claude plans) lets you test `/code-review` on your past pull requests and see if a `REVIEW.md` change helps. `/desktop` and `claude --desktop` are now available for people signed in with an API key or a Console account; `/desktop` asks before copying your session to Claude Desktop. `/code-review` with no target now reviews only the current branch of a Graphite or git-town stack; use `/code-review origin/main...HEAD plus uncommitted changes` for all of it.

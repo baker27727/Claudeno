@@ -427,3 +427,8 @@
   note: "Flag to control system prompt reuse behavior; `off` renders fresh on
     every request instead of caching from conversation (new in 2.1.267); kept as
     English command identifier"
+- id: "/eval-builder"
+  en: "/eval-builder"
+  no: "/eval-builder"
+  note: "Beta slash command on paid Claude plans for testing /code-review on past
+    pull requests (new in 2.1.347); kept as English command identifier"

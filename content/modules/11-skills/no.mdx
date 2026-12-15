@@ -123,3 +123,7 @@ Bruk den nye `/skill-doctor`-slash-kommandoen i 2.1.261 for å revidere dine inn
 ## Nytt i v2.1.263
 
 Bruk `/skill-doctor` (lagt til i 2.1.261) for å kontrollere hvilke lasting skills som forblir ubrukt og deres konteksttoken-kostnader, noe som hjelper deg med å optimalisere skill-konfigurasjonen din.
+
+## Nytt i v2.1.347
+
+Nytt i 2.1.347: Skills fra MCP-tjenere er nå tilgjengelig på Bedrock, Vertex, Foundry og andre skyer (betaversjon), selv om ikke i `claude -p`, hvis en administrator setter `disableDirectMcpSkills` til `false` i administrerte innstillinger. MCP-oppgaver (langkjørende verktøykall) støttes nå i forgreninger, i underagenter i VS Code og Claude Desktop, og i begge appene på Bedrock, Vertex og Foundry; bruk `CLAUDE_CODE_DISABLE_MCP_TASKS=1` for å slå dem av. Fikset plugins i dine egne `enabledPlugins`-innstillinger som ikke lastes inn når de ikke var på datamaskinen din ennå.

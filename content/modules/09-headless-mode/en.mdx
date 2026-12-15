@@ -158,3 +158,7 @@ Added `/reload-plugins` command to headless sessions, making it available in Cla
 ## What's new in v2.1.267
 
 Fixed resuming a large session (transcript over 5 MB): parallel tool calls and their hook output are no longer dropped from the reloaded conversation. Fixed `/login` on machines whose managed settings require Claude apps gateway sign-in: Esc now closes the dialog instead of doing nothing.
+
+## What's new in v2.1.347
+
+New in 2.1.347: Added a prompt in background sessions before a conversation continues on a different account or organization than it started on (rolling out). Fixed subagents restarting after you stop them if a late message arrives from the Claude app. Fixed teammates in tmux and iTerm2 panes leaving their team when you press `←` there or run `/background`, `/tui`, `/setup-bedrock` or `/setup-vertex`.

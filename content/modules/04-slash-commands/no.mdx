@@ -210,3 +210,7 @@ Lagt til i 2.1.260: Bruk /diff til å åpne et diff-panel som viser ucommittede 
 ## Nytt i v2.1.267
 
 Flagget `--system-prompt-snapshot off` gjengir nå systemledeteksten frisk på hver forespørsel i stedet for å gjenbruke samtalens registrerte ledetekst, nyttig for iterering på ledeteksttekst.
+
+## Nytt i v2.1.347
+
+Nytt i 2.1.347: `/eval-builder` (betaversjon på betalte Claude-planer) lar deg teste `/code-review` på tidligere pull requests og se om en `REVIEW.md`-endring hjelper. `/desktop` og `claude --desktop` er nå tilgjengelig for personer logget inn med en API-nøkkel eller Console-konto; `/desktop` spør før den kopierer økten din til Claude Desktop. `/code-review` uten mål gjennomgår nå bare den gjeldende grenen av en Graphite- eller git-town-stabel; bruk `/code-review origin/main...HEAD plus uncommitted changes` for hele den.

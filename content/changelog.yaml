@@ -1,3 +1,23 @@
+- id: "2.1.347"
+  version: "2.1.347"
+  date: "2026-12-15"
+  entry:
+    en: "Added `/eval-builder` to test `/code-review` on past pull requests,
+      `/desktop` for API key and Console account holders, and company sign-in
+      through device management. Added `/code-review` to focus on current branch
+      stacks. Added MCP tasks support in forks and subagents across Bedrock,
+      Vertex and Foundry. Added auto mode prompt improvements and home folder
+      deletion protection on macOS, Linux and WSL. Fixed plugin loading,
+      subagent restart issues, and team membership in tmux/iTerm2 panes."
+    no: "Lagt til `/eval-builder` for å teste `/code-review` på tidligere pull
+      requests, `/desktop` for API-nøkkel- og Console-kontoeiere, og
+      selskapslogging gjennom enhetshåndtering. Lagt til `/code-review` for å
+      fokusere på gjeldende grenestabeler. Lagt til MCP-oppgaver-støtte i
+      forgreninger og underagenter over Bedrock, Vertex og Foundry. Lagt til
+      auto-modus ledetekstforbedringer og vern mot sletting av hjemmemappe på
+      macOS, Linux og WSL. Fikset plugin-lasting, underagent-omstartsproblemer
+      og lagmedlemskap i tmux/iTerm2-ruter."
+  sources: []
 - id: "2.1.267"
   version: "2.1.267"
   date: "2026-09-10"

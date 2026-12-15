@@ -124,3 +124,7 @@ Use the new `/skill-doctor` slash command in 2.1.261 to audit your loaded skills
 ## What's new in v2.1.263
 
 Use `/skill-doctor` (added in 2.1.261) to audit which loaded skills remain unused and their context token costs, helping you optimize your skill configuration.
+
+## What's new in v2.1.347
+
+New in 2.1.347: Skills from MCP servers are now available on Bedrock, Vertex, Foundry and other clouds (beta), though not in `claude -p`, if an admin sets `disableDirectMcpSkills` to `false` in managed settings. MCP tasks (long-running tool calls) are now supported in forks, in subagents in VS Code and Claude Desktop, and in both apps on Bedrock, Vertex and Foundry; use `CLAUDE_CODE_DISABLE_MCP_TASKS=1` to turn them off. Fixed plugins in your own `enabledPlugins` settings not loading when they weren't on your computer yet.

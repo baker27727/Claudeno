@@ -210,3 +210,7 @@ Nytt i 2.1.261: bashOutputMaxChars- og taskOutputMaxChars-innstillinger lar deg 
 ## Nytt i v2.1.267
 
 Den nye `maxEffortLevel`-innstillingen (øverst eller per modell under `modelSettings`) begrenser innsatsnivået på alle leverandører, inkludert Bedrock, Vertex og Foundry; brukere kan fortsatt velge et lavere nivå. Administrerte innstillinger for `allowedHttpHookUrls`, `httpHookAllowedEnvVars` og `allowedChannelPlugins` tillater nå korrekt ingenting (i stedet for alt) når de ikke kan leses.
+
+## Nytt i v2.1.347
+
+Nytt i 2.1.347: Lagt til en sjekk på macOS, Linux og WSL som nekter å `rm` hjemmemappen din, hele disken eller en toppnivå-systemmappe, selv i et skript. Auto-modus respekterer nå bedre hva du sier når den bestemmer hva som skal tillates. En ny ledetekst vises når du avslår en kommando i terminalen, som viser `ctrl+x y` for alltid å tillate den eller `ctrl+x o` for å tillate den en gang. Lagt til pålogging av selskap gjennom enhetshåndtering: sett `inferenceIdpOidc` og `ANTHROPIC_BASE_URL` i administrerte innstillinger slik at personer kan logge inn gjennom din identitetsleverandør.
