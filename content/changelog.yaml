@@ -1,3 +1,26 @@
+- id: "2.1.348"
+  version: "2.1.348"
+  date: "2026-12-16"
+  entry:
+    en: "Added `attachments` parameter to `UserPromptSubmit` hooks with file paths
+      for images and documents. Added `CLAUDE_CODE_RESTORE_CONFIG_FROM_BACKUP`
+      environment variable to restore damaged config from backup. Added warnings
+      on stderr for failed or invalid hooks in headless mode. Enhanced
+      permission prompts with note fields in screen reader mode. Fixed 50+ bugs
+      including HTTP MCP server tool loss, gateway model failures, background
+      command restart loops, password removal from auto memory, auto mode
+      blocking issues, and numerous UI/accessibility improvements."
+    no: "La til `attachments`-parameter til `UserPromptSubmit`-hooks med filstier
+      for bilder og dokumenter. La til
+      `CLAUDE_CODE_RESTORE_CONFIG_FROM_BACKUP`-miljøvariabel for å gjenopprette
+      skadet konfigurasjon fra sikkerhetskopi. La til advarsler på stderr for
+      mislykkede eller ugyldige hooks i hodeløs modus. Forbedret
+      tillatelses-meldinger med notat-felt i skjermleser-modus. Fikset 50+ feil
+      inkludert tap av HTTP MCP-tjener-verktøy, gateway-modell-feil,
+      bakgrunns-kommando-gjenstartssløyfer, passord-fjerning fra auto-minne,
+      auto-modus-blokkeringsproblemrer, og mange
+      brukergrensesnitt/tilgjengelighetsforbedringer."
+  sources: []
 - id: "2.1.267"
   version: "2.1.267"
   date: "2026-09-10"
