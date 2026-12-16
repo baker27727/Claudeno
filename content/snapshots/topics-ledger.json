@@ -1,5 +1,141 @@
 [
   {
+    "topic": "Terraform provider for Claude Platform infrastructure as code",
+    "status": "candidate",
+    "score": {
+      "frequency": 0.25,
+      "recency": 0.069,
+      "engagement": 0.5,
+      "gap": 1,
+      "total": 0.38
+    },
+    "matchedSources": [
+      "anthropic_changelog"
+    ],
+    "whyItMatters": "Managing Claude Managed Agents (agents, environments, vaults, skills), workspaces, and Workload Identity Federation as code is now possible, enabling GitOps workflows for multi-team agent governance.",
+    "firstSeen": "2026-12-16T00:57:22.316Z",
+    "lastSeen": "2026-12-16T00:57:22.316Z"
+  },
+  {
+    "topic": "Centralized Management in Claude Platform for multi-organization Admin API governance",
+    "status": "candidate",
+    "score": {
+      "frequency": 0.25,
+      "recency": 0.426,
+      "engagement": 0.5,
+      "gap": 1,
+      "total": 0.469
+    },
+    "matchedSources": [
+      "anthropic_changelog"
+    ],
+    "whyItMatters": "Parent organizations can now issue cross-organization Admin API keys from admin.claude.com, simplifying governance for enterprises with multiple isolated Claude Enterprise tenants.",
+    "firstSeen": "2026-12-16T00:57:22.316Z",
+    "lastSeen": "2026-12-16T00:57:22.316Z"
+  },
+  {
+    "topic": "Project tags and usage analytics breakdown by claude.ai project in Claude Enterprise",
+    "status": "candidate",
+    "score": {
+      "frequency": 0.25,
+      "recency": 0.569,
+      "engagement": 0.5,
+      "gap": 1,
+      "total": 0.505
+    },
+    "matchedSources": [
+      "anthropic_changelog"
+    ],
+    "whyItMatters": "Organizations can now classify usage and cost by project tags (beta), enabling chargeback models and cost optimization across teams without manual spreadsheet tracking.",
+    "firstSeen": "2026-12-16T00:57:22.316Z",
+    "lastSeen": "2026-12-16T00:57:22.316Z"
+  },
+  {
+    "topic": "Async tools in Claude Managed Agents for long-running operations",
+    "status": "candidate",
+    "score": {
+      "frequency": 0.25,
+      "recency": 0.497,
+      "engagement": 0.5,
+      "gap": 1,
+      "total": 0.487
+    },
+    "matchedSources": [
+      "anthropic_changelog"
+    ],
+    "whyItMatters": "Async tools enable Claude agents to continue reasoning and responding while tool calls run, addressing a core limitation in real-time agentic workflows. This capability is now live in beta and changes how developers structure agent-to-tool interactions.",
+    "firstSeen": "2026-12-16T00:57:22.315Z",
+    "lastSeen": "2026-12-16T00:57:22.315Z"
+  },
+  {
+    "topic": "Prompt caching TTL strategy and cache invalidation triggers in Claude Code",
+    "status": "candidate",
+    "score": {
+      "frequency": 0.25,
+      "recency": 0.5,
+      "engagement": 0.5,
+      "gap": 1,
+      "total": 0.488
+    },
+    "matchedSources": [
+      "docs_map"
+    ],
+    "whyItMatters": "Understanding which actions invalidate the prompt cache (model changes, effort level, plugins, MCP servers) is essential for optimizing latency and cost in long-running Claude Code sessions. The docs explicitly map each trigger.",
+    "firstSeen": "2026-12-16T00:57:22.315Z",
+    "lastSeen": "2026-12-16T00:57:22.315Z"
+  },
+  {
+    "topic": "Securing Claude Code sessions with Phantom Secrets proxy for API key protection",
+    "status": "candidate",
+    "score": {
+      "frequency": 0.25,
+      "recency": 0.997,
+      "engagement": 0.49,
+      "gap": 1,
+      "total": 0.609
+    },
+    "matchedSources": [
+      "github_search"
+    ],
+    "whyItMatters": "Local MCP proxy that swaps real secrets for tokens prevents Claude Code and other agents from leaking credentials. With 20+ stars on GitHub, this addresses a critical production safety concern.",
+    "firstSeen": "2026-12-16T00:57:22.315Z",
+    "lastSeen": "2026-12-16T00:57:22.315Z"
+  },
+  {
+    "topic": "Workload authorization grants for OAuth-protected MCP servers in Claude Managed Agents",
+    "status": "candidate",
+    "score": {
+      "frequency": 0.25,
+      "recency": 0.426,
+      "engagement": 0.5,
+      "gap": 1,
+      "total": 0.469
+    },
+    "matchedSources": [
+      "anthropic_changelog"
+    ],
+    "whyItMatters": "Agents can now authenticate to OAuth-protected MCP servers using workload identity instead of storing secrets, eliminating a credential management burden in enterprise deployments.",
+    "firstSeen": "2026-12-16T00:57:22.315Z",
+    "lastSeen": "2026-12-16T00:57:22.315Z"
+  },
+  {
+    "topic": "OpenTelemetry tracing for Claude Managed Agents with full content inspection",
+    "status": "candidate",
+    "score": {
+      "frequency": 0.25,
+      "recency": 0.997,
+      "engagement": 0.5,
+      "gap": 1,
+      "total": 0.612
+    },
+    "matchedSources": [
+      "anthropic_changelog"
+    ],
+    "whyItMatters": "API tracing now exports spans for advisor tool calls, compactions, and MCP server requests, enabling observability-first debugging of multi-agent workflows at scale.",
+    "firstSeen": "2026-12-16T00:57:22.315Z",
+    "lastSeen": "2026-12-16T00:57:22.315Z"
+  },
+  {
     "topic": "Cross-device Claude Code coordination with Remote Control and persistent session migration",
     "status": "published",
     "score": {
