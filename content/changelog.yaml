@@ -1,3 +1,24 @@
+- id: "2.1.348"
+  version: "2.1.348"
+  date: "2026-12-16"
+  entry:
+    en: "Added `attachments` to `UserPromptSubmit` hooks with file paths for images
+      and documents; added keys for text selection (`Shift+Left`) and link
+      opening (`Ctrl+]`) in fullscreen mode; added
+      `CLAUDE_CODE_RESTORE_CONFIG_FROM_BACKUP` for auto-recovery of damaged
+      config; improved permission mode with note fields for screen readers;
+      fixed HTTP MCP server tool loss after network disruption, gateway/proxy
+      beta-header 403 errors, background command restart loops, and numerous
+      other session and auto-mode issues."
+    no: "La til `attachments` til `UserPromptSubmit`-hooks med filbaner for bilder
+      og dokumenter; la til nøkler for tekstvalg (`Shift+Left`) og lenåpning
+      (`Ctrl+]`) i fullskjermsmodus; la til
+      `CLAUDE_CODE_RESTORE_CONFIG_FROM_BACKUP` for automatisk gjenoppretting av
+      skadet config; forbedret tillatelsesmodus med notatfelt for skjermlesere;
+      fikset tap av HTTP MCP-tjenerverktøy etter nettverksforstyrrelser,
+      gateway/proxy beta-header 403-feil, bakgrunnskommandostartsløkker og mange
+      andre økt- og auto-modusproblem."
+  sources: []
 - id: "2.1.267"
   version: "2.1.267"
   date: "2026-09-10"

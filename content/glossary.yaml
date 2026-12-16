@@ -427,3 +427,8 @@
   note: "Flag to control system prompt reuse behavior; `off` renders fresh on
     every request instead of caching from conversation (new in 2.1.267); kept as
     English command identifier"
+- id: "attachments"
+  en: "attachments"
+  no: "vedlegg"
+  note: "In UserPromptSubmit hooks context: images and documents sent with a
+    prompt, each with a file path (new in 2.1.348)"

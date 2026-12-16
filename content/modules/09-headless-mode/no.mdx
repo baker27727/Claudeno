@@ -161,3 +161,7 @@ Lagt til `/reload-plugins`-kommando til hodeløse økter, og gjort den tilgjenge
 ## Nytt i v2.1.267
 
 Reparert gjenopptaking av en stor økt (transkripsjon over 5 MB): parallelle verktøykall og deres hook-utdata blir ikke lenger droppet fra den gjeninnlastede samtalen. Reparert `/login` på maskiner hvis administrerte innstillinger krever innlogging via Claude apps gateway: Esc lukker nå dialogen i stedet for å ikke gjøre noe.
+
+## Nytt i v2.1.348
+
+**Nytt i 2.1.348:** Miljøvariabelen `CLAUDE_CODE_RESTORE_CONFIG_FROM_BACKUP` tillater `claude -p` å gjenopprette en skadet `~/.claude.json` fra sin nyeste gode sikkerhetskopi i stedet for å avslutte. Når den er satt, hjelper dette til med automatisert gjenoppretting i hodeløse økter uten manuelle inngrep.
