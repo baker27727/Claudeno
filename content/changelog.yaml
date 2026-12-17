@@ -1,3 +1,10 @@
+- id: "2.1.351"
+  version: "2.1.351"
+  date: "2026-12-17"
+  entry:
+    en: "Bug fixes and reliability improvements"
+    no: "Feilrettinger og pålitelighets forbedringer"
+  sources: []
 - id: "2.1.267"
   version: "2.1.267"
   date: "2026-09-10"
