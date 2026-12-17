@@ -42,3 +42,7 @@ This skill reads files you point it to and runs shell commands such as `pdftotex
 - Requires external tools (`poppler-utils`, `qpdf`, `pypdf`, `pdfplumber`) to be installed.
 - OCR quality depends on `tesseract` and image resolution.
 - Heavy PDF manipulation is best done with dedicated libraries; this skill is a guided shortcut, not a replacement for them.
+
+## Source update
+
+The upstream guide now includes an important note: never use Unicode subscript/superscript characters (₀₁₂₃₄₅₆₇₈₉, ⁰¹²³⁴⁵⁶⁷⁸⁹) in ReportLab PDFs, as the built-in fonts do not support them and they will render as black boxes. Instead, use ReportLab's XML markup tags like `<sub>` and `<super>` within Paragraph objects, or manually adjust font size and position for canvas-drawn text.

@@ -9,7 +9,7 @@ summary:
     with visual inspection."
   no: "Les, lag og rediger .pptx-presentasjoner — hent ut tekst, jobb fra maler,
     bygg presentasjoner fra bunnen med pptxgenjs, velg fra et designsystem med
-    fargepaletter og layout, og følg en obligatorisk QA-arbeidsflyt med visuell
+    fargepaletter og layout, og følg en obligatorisk QA-arbeitsflyt med visuell
     inspeksjon."
 categories:
   - "documents"
@@ -30,8 +30,8 @@ permissions:
   - "file-write"
 relatedSkills: []
 relatedModules: []
-lastVerified: "2026-09-11"
-verifiedVersion: "2.1.211"
+lastVerified: "2026-12-17"
+verifiedVersion: "2.1.267"
 rubric:
   docs: 5
   safety: 4
