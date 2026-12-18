@@ -1,3 +1,20 @@
+- id: "2.1.352"
+  version: "2.1.352"
+  date: "2026-12-18"
+  entry:
+    en: "Added `/code-review --stack` to review branches with their stacked
+      dependencies in one run. Added `/diff` command with repository tabs.
+      Settings files now support parameter-level rules for MCP tools. Added
+      `pluginRedirects` managed setting for plugin migration. Improved `/mcp` to
+      show pending or rejected servers. Various bug fixes across permissions,
+      sessions, and platform-specific issues."
+    no: "La til `/code-review --stack` for å gjennomgå grener med deres stablede
+      avhengigheter i én kjøring. La til `/diff`-kommando med kodelager-faner.
+      Innstillingsfiler støtter nå parameter-nivå-regler for MCP-verktøy. La til
+      `pluginRedirects`-administrert innstilling for plugin-migrasjon. Forbedret
+      `/mcp` til å vise ventende eller avviste tjenere. Ulike feilrettinger på
+      tvers av tillatelser, økter og plattformspesifikke problemer."
+  sources: []
 - id: "2.1.267"
   version: "2.1.267"
   date: "2026-09-10"

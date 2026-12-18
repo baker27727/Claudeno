@@ -208,3 +208,7 @@ New in 2.1.261: bashOutputMaxChars and taskOutputMaxChars settings let you incre
 ## What's new in v2.1.267
 
 The new `maxEffortLevel` setting (top-level or per model under `modelSettings`) caps the effort level on every provider, including Bedrock, Vertex and Foundry; users can still pick a lower level. Managed settings for `allowedHttpHookUrls`, `httpHookAllowedEnvVars` and `allowedChannelPlugins` now correctly admit nothing (instead of everything) when unreadable.
+
+## What's new in v2.1.352
+
+Settings files now support deny and ask rules on specific parameters of MCP tools, such as `mcp__github__create_pull_request(repo:acme*)`. Organizations can use the new `pluginRedirects` managed setting to move users from a plugin to a vetted copy in a marketplace they manage, preserving its enabled state and non-secret options.
