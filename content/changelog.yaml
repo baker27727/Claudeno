@@ -1,3 +1,18 @@
+- id: "2.1.353"
+  version: "2.1.353"
+  date: "2026-12-19"
+  entry:
+    en: "Skills from MCP servers now generally available; added `earlier_results` to
+      claude -p JSON output and `ctrl+x d` to deny blocked sites/commands;
+      Claude in Chrome policy visibility in claude doctor; numerous bug fixes
+      for MCP tool calls, sandbox operations, file handling, screen reader
+      accessibility, and agent teams."
+    no: "Skills fra MCP-tjenere nå allment tilgjengelige; lagt til `earlier_results`
+      i claude -p JSON-utdata og `ctrl+x d` for å nekte blokkerte
+      nettsteder/kommandoer; Claude in Chrome-policy-synlighet i claude doctor;
+      mange feilrettinger for MCP-verktøykall, sandkasse-operasjoner,
+      filhåndtering, skjermleser-tilgjengelighet og underagent-team."
+  sources: []
 - id: "2.1.267"
   version: "2.1.267"
   date: "2026-09-10"

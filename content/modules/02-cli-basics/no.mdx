@@ -188,3 +188,7 @@ Nytt i 2.1.261: Bruk --append-subagent-system-prompt-file for å lese underagent
 - **Slash-kommando-treff**: Slash-kommandoer skrevet midt i ledeteksten viser nå treff i en liste (trykk Tab for å ekspandere utenfor fullskjerm), og plugin-ferdigheter finnes etter barnenavnet (2.1.265).
 
 - **Arbeidsmappepersistens i ikke-interaktive økter**: `cd`-kommandoer beholder seg nå på tvers av svinger i hodeløse økter (`-p` med stream-json-output, Agent SDK, skyøkter), og fikser shell-mappeomstillinger ved hver brukermelding (2.1.265).
+
+## Nytt i v2.1.353
+
+Lagt til `earlier_results` i `claude -p --output-format json`: svarene fra tidligere omganger når bakgrunnsarbeid starter en annen omgang. Lagt til `ctrl+x d` for å nekte en blokkert nettsted eller kommando og fortsette til neste ledetekst.
