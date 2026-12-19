@@ -66,3 +66,7 @@ Requires `openpyxl`, `pandas`, and `markitdown` (Python, normally preinstalled â
 - `.xlsm` macros are dropped on load unless `keep_vba=True` is passed explicitly.
 - Merged cells only accept writes to the top-left anchor cell; other cells in the range are read-only.
 - This skill is not appropriate when the deliverable is a Word document, HTML report, standalone script, database pipeline, or Google Sheets API integration â€” even if tabular data is involved.
+
+## Source update
+
+The skill safeguards against two silent data-loss traps: `data_only=True` loads strip formulas if the workbook is then saved, and re-saving a workbook that links to external files with openpyxl destroys those links (turning them into `#NAME?`). Claude is instructed to never save after a `data_only=True` load, and to preserve external links by copying out cached values first before re-saving.

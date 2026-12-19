@@ -3,14 +3,14 @@ title:
   en: "PPTX — PowerPoint Creation & Editing"
   no: "PPTX — Lag og rediger PowerPoint"
 summary:
-  en: "Read, create, and edit .pptx presentations — extract text, work from
-    templates, build decks from scratch with pptxgenjs, choose from a design
-    system of color palettes and layouts, and follow a mandatory QA workflow
-    with visual inspection."
-  no: "Les, lag og rediger .pptx-presentasjoner — hent ut tekst, jobb fra maler,
-    bygg presentasjoner fra bunnen med pptxgenjs, velg fra et designsystem med
-    fargepaletter og layout, og følg en obligatorisk QA-arbeidsflyt med visuell
-    inspeksjon."
+  en: "Read, create, and edit .pptx presentations — extract text with markitdown,
+    work from templates, build decks from scratch with pptxgenjs, choose from a
+    design system of color palettes and layouts, and follow a mandatory QA
+    workflow with visual inspection."
+  no: "Les, lag og rediger .pptx-presentasjoner — hent ut tekst med markitdown,
+    jobb fra maler, bygg presentasjoner fra bunnen med pptxgenjs, velg fra et
+    designsystem med fargepaletter og layout, og følg en obligatorisk
+    QA-arbeidsflyt med visuell inspeksjon."
 categories:
   - "documents"
   - "writing-marketing"
@@ -18,7 +18,7 @@ source:
   repo: "anthropics/skills"
   path: "skills/pptx/SKILL.md"
   branch: "main"
-  license: "Proprietary. LICENSE.txt has complete terms"
+  license: "Complete terms in LICENSE.txt"
 install:
   command: "npx skills add anthropics/skills/pptx"
 maturity: "experimental"
@@ -30,8 +30,8 @@ permissions:
   - "file-write"
 relatedSkills: []
 relatedModules: []
-lastVerified: "2026-09-11"
-verifiedVersion: "2.1.211"
+lastVerified: "2026-12-19"
+verifiedVersion: "2.1.267"
 rubric:
   docs: 5
   safety: 4

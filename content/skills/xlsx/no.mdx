@@ -66,3 +66,7 @@ Krever `openpyxl`, `pandas` og `markitdown` (Python, normalt forhåndsinstallert
 - `.xlsm`-makroer forsvinner ved innlasting med mindre `keep_vba=True` angis eksplisitt.
 - Sammenslåtte celler godtar kun skriving til øverste venstre ankercelle; andre celler i området er skrivebeskyttet.
 - Denne ferdigheten passer ikke når leveransen er et Word-dokument, en HTML-rapport, et frittstående skript, en databasepipeline, eller integrasjon mot Google Sheets API — selv om tabelldata er involvert.
+
+## Oppdatering fra kilde
+
+Ferdigheten har sikkerhetstiltak mot to stille datatap-fallgruver: `data_only=True`-innlasting fjerner formler dersom arbeidsboken lagres, og å lagre en arbeidsbok med lenker til eksterne filer på nytt med openpyxl ødelegger disse lenkene (gjør dem om til `#NAME?`). Claude er instruert til aldri å lagre etter en `data_only=True`-innlasting, og til å bevare eksterne lenker ved å kopiere ut bufrede verdier først før lagring på nytt.
