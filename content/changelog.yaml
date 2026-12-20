@@ -1,3 +1,20 @@
+- id: "2.1.353"
+  version: "2.1.353"
+  date: "2026-12-20"
+  entry:
+    en: "Skills from MCP servers are now generally available. Added
+      `earlier_results` to `claude -p --output-format json` for showing answers
+      from earlier turns when background work starts another turn. Added `{
+      asApp: true }` option to `$.mcp.call` in mods for calling app-only MCP
+      tools. Fixed various MCP tool call issues and HTTP server reconnection
+      problems."
+    no: "Skills fra MCP-tjenere er nå generelt tilgjengelige. La til
+      `earlier_results` til `claude -p --output-format json` for å vise svar fra
+      tidligere sving når bakgrunnsarbeid starter et nytt sving. La til `{
+      asApp: true }`-alternativ til `$.mcp.call` i mods for å kalle app-only
+      MCP-verktøy. Fikset ulike problemer med MCP-verktøykall og
+      HTTP-servertilkoblingsproblemer."
+  sources: []
 - id: "2.1.267"
   version: "2.1.267"
   date: "2026-09-10"
