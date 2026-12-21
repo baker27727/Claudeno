@@ -66,3 +66,7 @@ Krever `openpyxl`, `pandas` og `markitdown` (Python, normalt forhåndsinstallert
 - `.xlsm`-makroer forsvinner ved innlasting med mindre `keep_vba=True` angis eksplisitt.
 - Sammenslåtte celler godtar kun skriving til øverste venstre ankercelle; andre celler i området er skrivebeskyttet.
 - Denne ferdigheten passer ikke når leveransen er et Word-dokument, en HTML-rapport, et frittstående skript, en databasepipeline, eller integrasjon mot Google Sheets API — selv om tabelldata er involvert.
+
+## Oppdatering fra kilde
+
+SKILL.md presiserer nå eksplisitt hvilke filtyper som støttes (.xlsx, .xlsm, .xltx, .csv, .tsv) i beskrivelsen og klargjør når denne ferdigheten skal brukes: når en regnearkfil er det primære leveranseproduktet, og brukeren vil åpne, lese, redigere, opprette, konvertere eller rydde tabelldata. Ferdigheten bør ikke brukes når det primære resultatet er et Word-dokument, HTML-rapport, frittstående skript, databasepipeline eller Google Sheets API-integrasjon.
