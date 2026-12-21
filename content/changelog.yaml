@@ -1,3 +1,23 @@
+- id: "2.1.353"
+  version: "2.1.353"
+  date: "2026-12-21"
+  entry:
+    en: "Skills from MCP servers are now generally available. `earlier_results`
+      added to `claude -p --output-format json`. Added `ctrl+x d` to deny
+      blocked sites/commands. Image thumbnails in fullscreen transcripts
+      (Ghostty, kitty). Tooltips and hand pointers in fullscreen UI. Retirement
+      warnings for Claude Opus 4.1. Many bug fixes including sandbox path
+      handling, background session edits, `/rewind` behavior, file overwrite
+      protection, and improved screen reader support."
+    no: "Ferdigheter fra MCP-tjenere er nå allment tilgjengelige. `earlier_results`
+      lagt til `claude -p --output-format json`. Lagt til `ctrl+x d` for å nekte
+      blokkerte nettsteder/kommandoer. Bildeminiatyrbilder i
+      fullskjermutskrifter (Ghostty, kitty). Verktøytips og håndikonsamlinger i
+      fullskjerm-brukergrensesnitt. Pensjoneringsvarsler for Claude Opus 4.1.
+      Mange feilrettinger inkludert sandkassestiveier-håndtering,
+      bakgrunnsøkt-redigeringer, `/rewind`-atferd, filoverskriving-beskyttelse
+      og forbedret skjermleserstøtte."
+  sources: []
 - id: "2.1.267"
   version: "2.1.267"
   date: "2026-09-10"
