@@ -1,5 +1,141 @@
 [
   {
+    "topic": "Handling schema_enforcement_failed stop reason in structured outputs on Claude 5.6+",
+    "status": "candidate",
+    "score": {
+      "frequency": 0.25,
+      "recency": 0.891,
+      "engagement": 0.5,
+      "gap": 1,
+      "total": 0.585
+    },
+    "matchedSources": [
+      "anthropic_changelog"
+    ],
+    "whyItMatters": "Claude Opus/Sonnet 5.6 introduce a new stop reason (schema_enforcement_failed) when structured outputs never match the declared schema. Applications must handle this gracefully to avoid silent failures when upgrading models.",
+    "firstSeen": "2026-12-22T12:28:51.807Z",
+    "lastSeen": "2026-12-22T12:28:51.807Z"
+  },
+  {
+    "topic": "Configuring permission policies for custom MCP tools in Claude Managed Agents (auto vs. always_ask)",
+    "status": "candidate",
+    "score": {
+      "frequency": 0.25,
+      "recency": 0.034,
+      "engagement": 0.5,
+      "gap": 1,
+      "total": 0.371
+    },
+    "matchedSources": [
+      "anthropic_changelog"
+    ],
+    "whyItMatters": "Claude Managed Agents now support permission policies on custom tools (Dec 9, 2026)—allowing 'auto' approval or 'always_ask' prompts. This is essential for building safe autonomous workflows that balance capability with governance.",
+    "firstSeen": "2026-12-22T12:28:51.807Z",
+    "lastSeen": "2026-12-22T12:28:51.807Z"
+  },
+  {
+    "topic": "Using prompt caching TTL strategies to optimize latency and cost in Claude Code sessions",
+    "status": "candidate",
+    "score": {
+      "frequency": 0.25,
+      "recency": 0.963,
+      "engagement": 0.5,
+      "gap": 1,
+      "total": 0.603
+    },
+    "matchedSources": [
+      "docs_map"
+    ],
+    "whyItMatters": "Claude Code's prompt caching TTL system (documented in detail) requires understanding which actions invalidate the cache (model/effort changes, MCP/plugin toggles, etc.). Proper TTL tuning can dramatically reduce session latency and token overhead.",
+    "firstSeen": "2026-12-22T12:28:51.807Z",
+    "lastSeen": "2026-12-22T12:28:51.807Z"
+  },
+  {
+    "topic": "Building and deploying Claude Code plugins for domain-specific tasks (quantum, translation, academic writing)",
+    "status": "candidate",
+    "score": {
+      "frequency": 0.25,
+      "recency": 0.963,
+      "engagement": 0,
+      "gap": 1,
+      "total": 0.478
+    },
+    "matchedSources": [
+      "github_search"
+    ],
+    "whyItMatters": "GitHub shows active plugin ecosystems (Noxa Dev Team, Asolytics ASO API, etc.). A how-to guide for packaging domain logic as Claude Code plugins, with real examples, would help teams leverage specialized workflows.",
+    "firstSeen": "2026-12-22T12:28:51.807Z",
+    "lastSeen": "2026-12-22T12:28:51.807Z"
+  },
+  {
+    "topic": "Managing context window overflow in Claude Code with skills, subagents, and compaction strategies",
+    "status": "candidate",
+    "score": {
+      "frequency": 0.25,
+      "recency": 0.963,
+      "engagement": 0.5,
+      "gap": 1,
+      "total": 0.603
+    },
+    "matchedSources": [
+      "docs_map"
+    ],
+    "whyItMatters": "Claude Code's context window fills up during long sessions. The docs detail how skills and subagents help manage context, plus /compact behavior. A practical guide on when and how to delegate to subagents would help teams avoid context ceiling issues.",
+    "firstSeen": "2026-12-22T12:28:51.807Z",
+    "lastSeen": "2026-12-22T12:28:51.807Z"
+  },
+  {
+    "topic": "Using thinking titles and status lines for real-time visibility into Claude's reasoning",
+    "status": "candidate",
+    "score": {
+      "frequency": 0.25,
+      "recency": 0.891,
+      "engagement": 0.5,
+      "gap": 1,
+      "total": 0.585
+    },
+    "matchedSources": [
+      "anthropic_changelog"
+    ],
+    "whyItMatters": "Thinking titles (beta, launched Dec 21, 2026) let users see what Claude is working on during extended reasoning—critical for long-running agentic work and for building transparent workflows where users need visibility into agent progress.",
+    "firstSeen": "2026-12-22T12:28:51.806Z",
+    "lastSeen": "2026-12-22T12:28:51.806Z"
+  },
+  {
+    "topic": "Migrating agentic workflows to Claude Opus 5.6 with thinking summaries arriving after reasoning completes",
+    "status": "candidate",
+    "score": {
+      "frequency": 0.25,
+      "recency": 0.891,
+      "engagement": 0.5,
+      "gap": 1,
+      "total": 0.585
+    },
+    "matchedSources": [
+      "anthropic_changelog"
+    ],
+    "whyItMatters": "Claude Opus 5.6 (released Dec 21, 2026) changed when thinking summaries arrive relative to reasoning completion—a breaking change for live-streaming implementations that show reasoning to users. Teams building transparent agent interfaces need a concrete migration guide.",
+    "firstSeen": "2026-12-22T12:28:51.806Z",
+    "lastSeen": "2026-12-22T12:28:51.806Z"
+  },
+  {
+    "topic": "Async tools on the Messages API: implementing tool calls with 'running' status and deferred results",
+    "status": "candidate",
+    "score": {
+      "frequency": 0.25,
+      "recency": 0.034,
+      "engagement": 0.5,
+      "gap": 1,
+      "total": 0.371
+    },
+    "matchedSources": [
+      "anthropic_changelog"
+    ],
+    "whyItMatters": "Async tools (released Dec 9, 2026) let Claude acknowledge slow operations immediately while continuing to reason, with results arriving later—a critical pattern for integrating Claude into systems with network delays, job queues, or external service calls.",
+    "firstSeen": "2026-12-22T12:28:51.806Z",
+    "lastSeen": "2026-12-22T12:28:51.806Z"
+  },
+  {
     "topic": "Cross-device Claude Code coordination with Remote Control and persistent session migration",
     "status": "published",
     "score": {
