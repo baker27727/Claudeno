@@ -188,3 +188,7 @@ New in 2.1.261: Use --append-subagent-system-prompt-file to read the subagent sy
 - **Slash command matches**: Slash commands typed mid-prompt now show matches in a list (press Tab to expand outside fullscreen), and plugin skills are found by their bare name (2.1.265).
 
 - **Working directory persistence in non-interactive sessions**: `cd` commands now persist across turns in headless sessions (`-p` with stream-json, Agent SDK, cloud sessions), fixing shell directory resets at each user message (2.1.265).
+
+## What's new in v2.1.357
+
+In version 2.1.354, Opus 5.6 and Sonnet 5.6 became the default models. If you're using terminal or VS Code with fast mode enabled, new sessions will stay on Opus 5.5 (where Opus 5.6 cannot run fast); switch to Opus 5.6 manually in `/model` if you prefer. Use `/effort` or `/autocompact` to adjust the new default medium effort level for these models.

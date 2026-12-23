@@ -1,3 +1,17 @@
+- id: "2.1.357"
+  version: "2.1.357"
+  date: "2026-12-23"
+  entry:
+    en: "Version 2.1.357 includes bug fixes and reliability improvements. Version
+      2.1.354 introduced Claude Opus 5.6 and Sonnet 5.6 as default models with
+      1M context, now available on most plans and providers with updated effort
+      level defaults and provider-specific deployment notes."
+    no: "Versjon 2.1.357 inkluderer feilrettinger og pålitelighetsforbedringer.
+      Versjon 2.1.354 introduserte Claude Opus 5.6 og Sonnet 5.6 som
+      standardmodeller med 1M konteks, nå tilgjengelig på de fleste planer og
+      leverandører med oppdaterte standard anstrengelsesnivåer og
+      leverandørspesifikke distribusjonsnotater."
+  sources: []
 - id: "2.1.267"
   version: "2.1.267"
   date: "2026-09-10"
