@@ -66,3 +66,7 @@ Requires `openpyxl`, `pandas`, and `markitdown` (Python, normally preinstalled â
 - `.xlsm` macros are dropped on load unless `keep_vba=True` is passed explicitly.
 - Merged cells only accept writes to the top-left anchor cell; other cells in the range are read-only.
 - This skill is not appropriate when the deliverable is a Word document, HTML report, standalone script, database pipeline, or Google Sheets API integration â€” even if tabular data is involved.
+
+## Source update
+
+The upstream SKILL.md now explicitly states in its description that this skill triggers "any time a spreadsheet file is the primary input or output," with specific guidance on when to trigger (opening, editing, creating files; cleaning messy data) and when not to trigger (Word documents, HTML reports, standalone scripts, database pipelines, Google Sheets API). The license field has been updated to reference LICENSE.txt for complete terms.

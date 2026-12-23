@@ -66,3 +66,7 @@ Krever `openpyxl`, `pandas` og `markitdown` (Python, normalt forhåndsinstallert
 - `.xlsm`-makroer forsvinner ved innlasting med mindre `keep_vba=True` angis eksplisitt.
 - Sammenslåtte celler godtar kun skriving til øverste venstre ankercelle; andre celler i området er skrivebeskyttet.
 - Denne ferdigheten passer ikke når leveransen er et Word-dokument, en HTML-rapport, et frittstående skript, en databasepipeline, eller integrasjon mot Google Sheets API — selv om tabelldata er involvert.
+
+## Oppdatering fra kilde
+
+Upstream SKILL.md presiserer nå eksplisitt i sin beskrivelse at denne ferdigheten aktiveres «når som helst en regnearkfil er primær input eller output», med konkret veiledning om når den skal aktiveres (åpne, redigere, opprette filer; rydde rotete data) og når ikke (Word-dokumenter, HTML-rapporter, frittstående skript, databasepipeliner, Google Sheets API). Lisensfeltet er oppdatert til å referere til LICENSE.txt for komplette betingelser.
