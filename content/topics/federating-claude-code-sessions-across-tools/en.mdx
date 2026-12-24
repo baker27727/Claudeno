@@ -1,0 +1,113 @@
+---
+title: "Federating Claude Code Sessions Across Tools: Handoff and Context Bridging"
+description: "A growing wave of community tools lets developers hand off Claude Code sessions to other CLIs, browsers, and agents, bridging context instead of starting from scratch. Here's how Claude Code's own handoff features work and what the broader ecosystem is building on top."
+discoveredAt: "2026-09-01T09:49:18.124Z"
+updatedDate: "2026-12-24T13:02:20.036Z"
+author: "Claude Code Learn"
+trendScore: 0.64
+scoreBreakdown:
+  frequency: 0.5
+  recency: 0.971
+  engagement: 0.288
+  gap: 1
+tags:
+  - "Claude Code"
+  - "session handoff"
+  - "interoperability"
+  - "remote control"
+  - "MCP"
+  - "multi-agent"
+  - "CLI"
+sources:
+  - "https://code.claude.com/docs/en/sessions.md"
+  - "https://code.claude.com/docs/en/remote-control.md"
+  - "https://code.claude.com/docs/en/platforms.md"
+  - "https://code.claude.com/docs/en/how-claude-code-works.md"
+  - "https://code.claude.com/docs/en/context-window.md"
+relatedModules:
+  - "cli-basics"
+  - "headless-mode"
+  - "checkpointing"
+  - "mcp-servers"
+relatedUseCases: []
+relatedSkills: []
+draft: false
+# Verified against Claude Code 2.1.267
+---
+# Federating Claude Code Sessions Across Tools: Handoff and Context Bridging
+
+## Quick summary
+
+Developers increasingly run several AI coding agents side by side — Claude Code, Codex, Cursor, Gemini CLI — and don't want to lose context when switching between them or between devices. A pattern is emerging: standardized "handoff" of a session's state (history, files touched, working directory) so another tool or interface can pick up where the last one left off. Claude Code already supports several native forms of this (resuming sessions, Remote Control, cloud sessions), and a growing set of community projects (bridges, dashboards, multi-agent coordinators) build interoperability on top of it.
+
+## What's new
+
+Claude Code's own docs describe multiple built-in mechanisms that are the foundation for cross-tool handoff:
+
+- **Session resume**: a session can be resumed later, restoring its conversation, permission mode, and the flags it was started with. The session picker can find sessions across worktrees and projects, and sessions can be resumed by ID or name.
+- **Remote Control**: lets you start a session on one device (terminal) and continue it from your phone or browser, including forking a session from the browser. This is explicitly a bridge between CLI and other interfaces.
+- **Branch a session**: one session's context can be forked into a new, independent one — a primitive that outside tools can build "handoff" on top of.
+- **Export and locate session data**: transcripts are stored on disk and accessible from scripts, which is what lets third-party tools read and reuse a session's history without going through the chat UI.
+
+Alongside these native features, the wider ecosystem is visibly building on the same idea. Recent community projects include lightweight local HTTP bridges for active Claude Code sessions, tools for using multiple AI accounts in Claude Code without mixing them up, desktop apps that run several Claude Code agents at once and show what they're executing, and tools explicitly aimed at stopping Claude Code and Codex from overwriting each other's work when run in parallel. Several of these projects explicitly describe themselves as CLI-agnostic, supporting Claude Code, Codex, Gemini CLI, and Cursor through one interface.
+
+## How it works
+
+At a technical level, "handoff" across tools generally depends on three things Claude Code exposes, plus a translation layer the external tool must provide:
+
+1. **Session state on disk.** Claude Code stores session transcripts and related state locally rather than only in memory. Resuming a session restores the conversation, the permission mode it had, and flags it was launched with — meaning the session's state is a well-defined, reconstructable object, not an opaque in-memory blob.
+2. **A stable addressing scheme.** Sessions can be found and resumed by ID or by name, and the session picker searches across worktrees and projects. This gives external tooling a stable handle to target instead of re-deriving session identity.
+3. **An interface-independent transport.** Remote Control decouples *where the session runs* (a given machine) from *where you interact with it* (phone, browser, another device), authenticating the connection and syncing state rather than running a fresh instance. This is the same shape of problem a cross-CLI bridge has to solve, just scoped to Claude Code's own interfaces.
+4. **Context budget awareness.** Any handoff that reconstructs a conversation has to respect the context window: what the model keeps in view, what compaction retains, and when context fills up. A naive full-transcript replay into another agent can blow a context budget or hit a different model's window differently than it hit Claude's.
+
+External "bridge" tools (community HTTP bridges, multi-agent dashboards, account-isolation layers) generally wrap these primitives: they read a session's transcript/location off disk or via a local API, translate it into the target tool's expected input format (since Codex, Cursor, and Gemini CLI don't share Claude Code's session schema), and re-inject it as a system prompt, resumed file, or initial message. None of this is a documented, standardized cross-vendor protocol today — each bridge project defines its own translation, which is why the ecosystem currently looks like several independent projects solving the same handoff problem differently rather than one shared standard.
+
+## Hands-on example
+
+A basic native handoff, from terminal to phone, using Claude Code's own session tooling:
+
+```bash
+# On your laptop: start a normal session
+claude
+
+# ...work for a while, then back on your phone or another device,
+# continue the same session via Remote Control instead of starting over
+/remote-control
+
+# Later, resume the exact session by name or ID from any machine
+claude --resume my-refactor-session
+```
+
+A community bridge pattern (illustrative, based on the shape of projects like local HTTP bridges for active sessions) typically looks like this from the outside:
+
+```bash
+# Bridge exposes the running Claude Code session over local HTTP
+cc-bridge start
+
+# Another tool (or your own script) reads the session state
+curl http://localhost:PORT/session/current
+
+# ...and feeds a summarized version into a second agent (e.g. Codex)
+# as its starting context, instead of re-explaining the task from scratch
+```
+
+## When to use it (and when not to)
+
+Use native handoff (Remote Control, resume by name/ID, branching) when you're moving between your own devices or interfaces and staying within Claude Code — this is documented, supported, and respects permission modes and context limits by design.
+
+Be cautious with third-party cross-CLI bridges when:
+
+- The task state is large: replaying a full transcript into a different agent risks exceeding that agent's context window or losing what compaction had already discarded.
+- Permissions matter: a bridge that re-injects history into another tool may not carry over the permission mode or approval boundaries you set in the original session.
+- You need reproducibility: since there's no standardized handoff protocol across vendors today, each bridge tool has its own translation logic, which can silently change behavior between versions.
+- Multiple agents touch the same files concurrently: this is exactly the overwrite problem some community tools (like file-overwrite guards for Claude Code and Codex) exist to solve — if you're running agents in parallel rather than handing off sequentially, you need that coordination layer, not just a handoff mechanism.
+
+It's a good fit for: resuming your own work across devices, forking a session to explore an alternative approach, or feeding a condensed summary (not a raw transcript) into a different tool when you deliberately want a second agent's perspective.
+
+## Sources
+
+- https://code.claude.com/docs/en/sessions.md
+- https://code.claude.com/docs/en/remote-control.md
+- https://code.claude.com/docs/en/platforms.md
+- https://code.claude.com/docs/en/how-claude-code-works.md
+- https://code.claude.com/docs/en/context-window.md

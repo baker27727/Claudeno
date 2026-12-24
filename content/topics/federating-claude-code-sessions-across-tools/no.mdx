@@ -1,0 +1,113 @@
+---
+title: "Å federere Claude Code-økter på tvers av verktøy: håndtering og kontekstbroer"
+description: "En voksende bølge av fellesskapsverktøy lar utviklere overføre Claude Code-økter til andre CLI-er, nettlesere og agenter, slik at konteksten følger med i stedet for å starte på nytt. Her er hvordan Claude Codes egne overføringsfunksjoner virker, og hva det bredere økosystemet bygger på toppen."
+discoveredAt: "2026-09-01T09:49:18.124Z"
+updatedDate: "2026-12-24T13:02:20.036Z"
+author: "Claude Code Learn"
+trendScore: 0.64
+scoreBreakdown:
+  frequency: 0.5
+  recency: 0.971
+  engagement: 0.288
+  gap: 1
+tags:
+  - "Claude Code"
+  - "session handoff"
+  - "interoperability"
+  - "remote control"
+  - "MCP"
+  - "multi-agent"
+  - "CLI"
+sources:
+  - "https://code.claude.com/docs/en/sessions.md"
+  - "https://code.claude.com/docs/en/remote-control.md"
+  - "https://code.claude.com/docs/en/platforms.md"
+  - "https://code.claude.com/docs/en/how-claude-code-works.md"
+  - "https://code.claude.com/docs/en/context-window.md"
+relatedModules:
+  - "cli-basics"
+  - "headless-mode"
+  - "checkpointing"
+  - "mcp-servers"
+relatedUseCases: []
+relatedSkills: []
+draft: false
+# Verified against Claude Code 2.1.267
+---
+# Å federere Claude Code-økter på tvers av verktøy: håndtering og kontekstbroer
+
+## Kort oppsummert
+
+Utviklere kjører i økende grad flere AI-kodeagenter side om side — Claude Code, Codex, Cursor, Gemini CLI — og ønsker ikke å miste konteksten når de bytter mellom dem eller mellom enheter. Et mønster er i ferd med å vokse frem: standardisert «handoff» (overføring) av en økts tilstand (historikk, filer som er berørt, arbeidsmappe) slik at et annet verktøy eller grensesnitt kan fortsette der det forrige slapp. Claude Code støtter allerede flere innebygde varianter av dette (gjenoppta økter, Remote Control, skyøkter), og et voksende antall fellesskapsprosjekter (broer, dashbord, multi-agent-koordinatorer) bygger interoperabilitet oppå dette.
+
+## Hva er nytt
+
+Claude Codes egen dokumentasjon beskriver flere innebygde mekanismer som danner grunnlaget for overføring på tvers av verktøy:
+
+- **Gjenoppta økt (session resume)**: en økt kan gjenopptas senere, med gjenopprettet samtale, tillatelsesmodus og flaggene den ble startet med. Øktvelgeren kan finne økter på tvers av worktrees og prosjekter, og økter kan gjenopptas via ID eller navn.
+- **Remote Control**: lar deg starte en økt på én enhet (terminal) og fortsette den fra telefon eller nettleser, inkludert å forgrene (fork) en økt fra nettleseren. Dette er eksplisitt en bro mellom CLI og andre grensesnitt.
+- **Forgren en økt**: én økts kontekst kan forgrenes til en ny, uavhengig økt — en grunnleggende byggekloss som eksterne verktøy kan bygge «handoff» oppå.
+- **Eksporter og finn øktdata**: transkripsjoner lagres på disk og er tilgjengelige fra skript, noe som er det som lar tredjepartsverktøy lese og gjenbruke en økts historikk uten å gå via chat-grensesnittet.
+
+Ved siden av disse innebygde funksjonene bygger det bredere økosystemet synlig på samme idé. Nylige fellesskapsprosjekter inkluderer lettvekts, lokale HTTP-broer for aktive Claude Code-økter, verktøy for å bruke flere AI-kontoer i Claude Code uten å blande dem sammen, skrivebordsapper som kjører flere Claude Code-agenter samtidig og viser hva de utfører, og verktøy som eksplisitt har som mål å hindre at Claude Code og Codex overskriver hverandres arbeid når de kjøres parallelt. Flere av disse prosjektene beskriver seg selv eksplisitt som CLI-agnostiske, og støtter Claude Code, Codex, Gemini CLI og Cursor gjennom ett felles grensesnitt.
+
+## Slik fungerer det
+
+På et teknisk nivå avhenger «handoff» på tvers av verktøy generelt av tre ting Claude Code eksponerer, pluss et oversettelseslag som det eksterne verktøyet selv må levere:
+
+1. **Økttilstand på disk.** Claude Code lagrer øktens transkripsjoner og relatert tilstand lokalt, ikke bare i minnet. Å gjenoppta en økt gjenoppretter samtalen, tillatelsesmodusen den hadde, og flaggene den ble startet med — noe som betyr at øktens tilstand er et veldefinert, rekonstruerbart objekt, ikke en ugjennomsiktig minnestruktur.
+2. **Et stabilt adresseringsskjema.** Økter kan finnes og gjenopptas via ID eller navn, og øktvelgeren søker på tvers av worktrees og prosjekter. Dette gir eksterne verktøy et stabilt håndtak å referere til, i stedet for å måtte utlede øktidentitet på nytt.
+3. **En grensesnittuavhengig transport.** Remote Control frikobler *hvor økten kjører* (en gitt maskin) fra *hvor du samhandler med den* (telefon, nettleser, annen enhet), ved å autentisere tilkoblingen og synkronisere tilstand fremfor å kjøre en helt ny instans. Dette er samme type problem som en kryss-CLI-bro må løse, bare begrenset til Claude Codes egne grensesnitt.
+4. **Bevissthet om kontekstbudsjett.** All overføring som rekonstruerer en samtale må forholde seg til kontekstvinduet: hva modellen holder synlig, hva komprimering (compaction) beholder, og når konteksten blir full. En naiv full-transkripsjon-avspilling inn i en annen agent kan sprenge et kontekstbudsjett, eller treffe en annen modells vindu annerledes enn det traff Claudes.
+
+Eksterne «bro»-verktøy (fellesskapets HTTP-broer, multi-agent-dashbord, kontoisolasjonslag) pakker generelt inn disse byggeklossene: de leser en økts transkripsjon/plassering fra disk eller via et lokalt API, oversetter det til målverktøyets forventede inndataformat (siden Codex, Cursor og Gemini CLI ikke deler Claude Codes øktskjema), og injiserer det på nytt som en systemprompt, en gjenopptatt fil eller en innledende melding. Ingenting av dette er i dag en dokumentert, standardisert kryss-leverandør-protokoll — hvert broprosjekt definerer sin egen oversettelse, noe som er grunnen til at økosystemet i dag ser ut som flere uavhengige prosjekter som løser samme overføringsproblem forskjellig, fremfor én delt standard.
+
+## Prøv det selv
+
+En grunnleggende innebygd overføring, fra terminal til telefon, med Claude Codes egne øktverktøy:
+
+```bash
+# På laptopen: start en vanlig økt
+claude
+
+# ...jobb en stund, gå så tilbake på telefonen eller en annen enhet,
+# og fortsett samme økt via Remote Control i stedet for å starte på nytt
+/remote-control
+
+# Senere: gjenoppta nøyaktig samme økt via navn eller ID fra hvilken som helst maskin
+claude --resume min-refaktor-okt
+```
+
+Et fellesskaps-bro-mønster (illustrativt, basert på formen til prosjekter som lokale HTTP-broer for aktive økter) ser typisk slik ut utenfra:
+
+```bash
+# Broen eksponerer den kjørende Claude Code-økten over lokal HTTP
+cc-bridge start
+
+# Et annet verktøy (eller ditt eget skript) leser øktens tilstand
+curl http://localhost:PORT/session/current
+
+# ...og mater en oppsummert versjon inn i en annen agent (f.eks. Codex)
+# som startkontekst, i stedet for å forklare oppgaven på nytt fra bunnen
+```
+
+## Når du bør bruke det (og når ikke)
+
+Bruk innebygd overføring (Remote Control, gjenoppta via navn/ID, forgrening) når du beveger deg mellom dine egne enheter eller grensesnitt og blir værende innenfor Claude Code — dette er dokumentert, støttet, og respekterer tillatelsesmoduser og kontekstgrenser etter design.
+
+Vær forsiktig med tredjeparts kryss-CLI-broer når:
+
+- Oppgavetilstanden er stor: å spille av en full transkripsjon inn i en annen agent risikerer å overskride den agentens kontekstvindu, eller miste det komprimering allerede hadde forkastet.
+- Tillatelser betyr noe: en bro som injiserer historikk inn i et annet verktøy, overfører kanskje ikke tillatelsesmodusen eller godkjenningsgrensene du satte i den opprinnelige økten.
+- Du trenger reproduserbarhet: siden det i dag ikke finnes noen standardisert overføringsprotokoll på tvers av leverandører, har hvert broverktøy sin egen oversettelseslogikk, som kan endre oppførsel stille mellom versjoner.
+- Flere agenter rører samme filer samtidig: dette er nøyaktig overskrivingsproblemet enkelte fellesskapsverktøy (som filoverskrivings-vakter for Claude Code og Codex) finnes for å løse — kjører du agenter parallelt i stedet for sekvensiell overføring, trenger du dette koordineringslaget, ikke bare en overføringsmekanisme.
+
+Dette passer godt til: å gjenoppta eget arbeid på tvers av enheter, å forgrene en økt for å utforske en alternativ tilnærming, eller å mate en kondensert oppsummering (ikke en rå transkripsjon) inn i et annet verktøy når du bevisst ønsker et annet agent-perspektiv.
+
+## Kilder
+
+- https://code.claude.com/docs/en/sessions.md
+- https://code.claude.com/docs/en/remote-control.md
+- https://code.claude.com/docs/en/platforms.md
+- https://code.claude.com/docs/en/how-claude-code-works.md
+- https://code.claude.com/docs/en/context-window.md

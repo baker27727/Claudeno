@@ -1,0 +1,113 @@
+---
+title: "Turning Repeated Corrections into Claude Code Skills"
+description: "When you correct Claude Code the same way more than once, that correction is a signal — codify it as a rule or skill instead of repeating it every session."
+discoveredAt: "2026-09-01T09:49:18.124Z"
+updatedDate: "2026-12-24T13:03:29.910Z"
+author: "Claude Code Learn"
+trendScore: 0.606
+scoreBreakdown:
+  frequency: 0.5
+  recency: 0.899
+  engagement: 0.223
+  gap: 1
+tags:
+  - "claude-code"
+  - "skills"
+  - "memory"
+  - "claude-md"
+  - "rules"
+  - "developer-workflow"
+  - "configuration-drift"
+sources:
+  - "https://code.claude.com/docs/en/memory.md"
+  - "https://code.claude.com/docs/en/best-practices.md"
+  - "https://code.claude.com/docs/en/features-overview.md"
+relatedModules:
+  - "memory"
+  - "skills"
+  - "hooks"
+relatedUseCases: []
+relatedSkills: []
+draft: false
+# Verified against Claude Code 2.1.267
+---
+## Quick summary
+
+Every time you correct Claude Code the same way — "use our logger, not console.log", "always run tests before committing" — you're generating a reusable rule for free. Instead of repeating that correction every session, you can capture it once as a CLAUDE.md entry, a scoped rule, or a Skill, and Claude will apply it automatically from then on. The pattern discussed in the community (tools like config-drift-checker and drydock) is to mine your own correction history for recurring fixes and turn them into codified instructions rather than re-explaining them by hand each time.
+
+## What's new
+
+This isn't a new Claude Code feature — it's a workflow pattern that's emerged around existing capabilities: CLAUDE.md files, the `.claude/rules/` directory, and Skills. What changed is community tooling and discussion (an HN post on turning repeated coding-agent corrections into rules/skills, plus projects like config-drift-checker and drydock) pointing out a concrete gap: developers routinely give Claude the same correction across many sessions — a lint preference, a naming convention, a "don't touch this file" instruction — without ever writing it down anywhere Claude can read it next time.
+
+Claude Code's documented memory system already supports exactly this workflow:
+- **CLAUDE.md** files for persistent, project- or user-level instructions.
+- **`.claude/rules/`** for path-specific rules that only load when Claude touches matching files, keeping the main context lean.
+- **Auto memory**, which can save session-discovered facts without manual editing.
+- **Skills**, for packaging a multi-step procedure (not just a preference) that Claude invokes when relevant.
+
+The "configuration drift" framing names the failure mode this solves: your repo's actual conventions drift away from what's written down, so the agent (and new teammates) keep re-learning them the hard way, one correction at a time.
+
+## How it works
+
+The mechanism is straightforward and relies entirely on existing Claude Code memory and skill primitives:
+
+1. **Notice the repetition.** When you find yourself typing the same correction a second time in a session or across sessions ("don't use `any`", "migrations go in `db/migrations`", "always use the shared `fetchClient`"), that's the signal to stop repeating and start codifying.
+
+2. **Classify the correction.**
+   - A short, stable preference or constraint → put it in **CLAUDE.md** (project-level if it applies repo-wide, user-level if it's personal).
+   - A constraint that only applies to certain files or directories → put it in a **path-specific rule** under `.claude/rules/`, so it loads only when relevant instead of bloating every prompt.
+   - A multi-step procedure Claude should follow when a certain kind of task comes up (e.g., "how we write and test a new API endpoint") → package it as a **Skill**, which Claude can invoke by name rather than needing the instruction restated in full each time.
+
+3. **Write it where Claude will actually load it.** Claude Code reads CLAUDE.md on session start and reads rule frontmatter to decide when a path-specific rule applies. Writing the correction into the wrong file (or leaving it in chat only) means it evaporates at the next session or compaction.
+
+4. **Keep instructions short and specific.** Best-practice guidance is to keep CLAUDE.md short, scope rules to the part of the codebase they actually govern, and put team procedures in skills rather than cramming everything into one large memory file — the same context-cost trade-offs that apply to any feature that loads into every prompt.
+
+5. **Enforce what can't have exceptions with hooks.** Some corrections aren't preferences but hard rules (e.g., "never commit secrets", "always run the formatter"). For those, a written instruction isn't enough — pair it with a Stop hook or permission rule so the check runs deterministically instead of depending on Claude remembering.
+
+6. **Audit periodically.** Because CLAUDE.md and rules accumulate over time, documented troubleshooting guidance covers cases like "Claude isn't following my CLAUDE.md" or "my CLAUDE.md is too large" — both of which are symptoms of corrections being added without ever being pruned or reorganized into rules/skills.
+
+This is the essence of the "config-drift" pattern: repeated corrections are evidence that your written configuration has drifted from your actual working conventions, and the fix is to treat each correction as a diff to apply to CLAUDE.md, a rule, or a skill — not just to the current conversation.
+
+## Hands-on example
+
+Suppose you've corrected Claude twice in one week for using `fetch` directly instead of your project's wrapped HTTP client. Instead of correcting it a third time, add a path-specific rule:
+
+```markdown
+---
+# .claude/rules/http-client.md
+description: Use the shared HTTP client instead of raw fetch
+paths:
+  - "src/**/*.ts"
+---
+
+Never call `fetch` directly in application code.
+Always import and use `fetchClient` from `src/lib/http-client.ts`.
+It already handles auth headers, retries, and error logging.
+```
+
+Then, for a recurring multi-step correction — like "when adding a new API route, also update the OpenAPI spec and add an integration test" — package it as a Skill instead of a rule, since it's a procedure, not a constraint:
+
+```
+/skill create api-route-checklist
+```
+
+and describe the steps (update route, update OpenAPI spec, add test, run lint) so Claude can invoke the whole checklist the next time you ask it to add an endpoint, instead of you spelling out each step again.
+
+## When to use it (and when not to)
+
+**Use this pattern when:**
+- You've corrected Claude for the same thing more than once — that's the threshold signal, not a one-off nitpick.
+- The correction is stable (a real team convention), not a one-time exception.
+- The correction is procedural enough to benefit from a rule or skill rather than being re-explained in prose each time.
+
+**Be cautious when:**
+- The "correction" is actually a one-off judgment call — codifying it adds noise to every future prompt for no recurring benefit.
+- The rule has zero tolerance for exceptions — a written instruction in CLAUDE.md can still be skipped under context pressure; use a hook or permission rule instead so it's enforced deterministically.
+- You keep adding without pruning — a CLAUDE.md that grows unchecked becomes too large to load effectively and is exactly the "Claude isn't following my CLAUDE.md" failure mode the docs warn about. Periodically audit and move stable, broadly-applicable content into rules or skills, and delete what's no longer true.
+- The correction is highly path-specific — dumping it into project-wide CLAUDE.md instead of a scoped `.claude/rules/` file wastes context on every unrelated task.
+
+## Sources
+
+- https://code.claude.com/docs/en/memory.md
+- https://code.claude.com/docs/en/best-practices.md
+- https://code.claude.com/docs/en/features-overview.md

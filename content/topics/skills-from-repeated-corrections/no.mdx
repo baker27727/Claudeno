@@ -1,0 +1,113 @@
+---
+title: "Gjør gjentatte rettelser om til Claude Code-ferdigheter"
+description: "Når du retter Claude Code på samme måte flere ganger, er det et signal — kodifiser rettelsen som en regel eller ferdighet i stedet for å gjenta den hver økt."
+discoveredAt: "2026-09-01T09:49:18.124Z"
+updatedDate: "2026-12-24T13:03:29.910Z"
+author: "Claude Code Learn"
+trendScore: 0.606
+scoreBreakdown:
+  frequency: 0.5
+  recency: 0.899
+  engagement: 0.223
+  gap: 1
+tags:
+  - "claude-code"
+  - "skills"
+  - "memory"
+  - "claude-md"
+  - "rules"
+  - "developer-workflow"
+  - "configuration-drift"
+sources:
+  - "https://code.claude.com/docs/en/memory.md"
+  - "https://code.claude.com/docs/en/best-practices.md"
+  - "https://code.claude.com/docs/en/features-overview.md"
+relatedModules:
+  - "memory"
+  - "skills"
+  - "hooks"
+relatedUseCases: []
+relatedSkills: []
+draft: false
+# Verified against Claude Code 2.1.267
+---
+## Kort oppsummert
+
+Hver gang du retter Claude Code på samme måte — «bruk loggeren vår, ikke console.log», «kjør alltid tester før commit» — genererer du en gjenbrukbar regel helt gratis. I stedet for å gjenta rettelsen hver eneste økt, kan du fange den opp én gang som en CLAUDE.md-oppføring, en avgrenset regel eller en Skill, og Claude vil følge den automatisk fra da av. Mønsteret som diskuteres i community (verktøy som config-drift-checker og drydock) går ut på å grave i egen rettelseshistorikk etter gjentakende fikser og gjøre dem om til kodifiserte instruksjoner i stedet for å forklare dem på nytt for hånd hver gang.
+
+## Hva er nytt
+
+Dette er ikke en ny funksjon i Claude Code — det er et arbeidsmønster som har vokst frem rundt eksisterende muligheter: CLAUDE.md-filer, `.claude/rules/`-mappen og Skills. Det som er nytt, er community-verktøy og diskusjon (et HN-innlegg om å gjøre gjentatte rettelser av kodingsagenter om til regler/ferdigheter, samt prosjekter som config-drift-checker og drydock) som peker på et konkret gap: utviklere gir Claude den samme rettelsen gang på gang på tvers av mange økter — en lint-preferanse, en navnekonvensjon, en «ikke rør denne filen»-instruks — uten noen gang å skrive den ned et sted Claude kan lese den neste gang.
+
+Claude Codes dokumenterte minnesystem støtter allerede nøyaktig denne arbeidsflyten:
+- **CLAUDE.md**-filer for varige instruksjoner på prosjekt- eller brukernivå.
+- **`.claude/rules/`** for stiavgrensede regler som bare lastes når Claude rører filer som matcher, slik at hovedkonteksten holdes slank.
+- **Auto memory**, som kan lagre fakta oppdaget i en økt uten manuell redigering.
+- **Skills**, for å pakke en flertrinnsprosedyre (ikke bare en preferanse) som Claude kaller frem når det er relevant.
+
+«Configuration drift»-rammeverket navngir feilmodusen dette løser: repoets faktiske konvensjoner driver vekk fra det som er skrevet ned, slik at agenten (og nye kollegaer) stadig må lære dem på den harde måten, én rettelse av gangen.
+
+## Slik fungerer det
+
+Mekanismen er grei og bygger utelukkende på eksisterende minne- og ferdighetsprimitiver i Claude Code:
+
+1. **Legg merke til gjentakelsen.** Når du oppdager at du skriver samme rettelse for andre gang i en økt eller på tvers av økter («ikke bruk `any`», «migreringer går i `db/migrations`», «bruk alltid den delte `fetchClient`»), er det signalet om å slutte å gjenta og begynne å kodifisere.
+
+2. **Klassifiser rettelsen.**
+   - En kort, stabil preferanse eller begrensning → legg den i **CLAUDE.md** (på prosjektnivå hvis den gjelder hele repoet, på brukernivå hvis den er personlig).
+   - En begrensning som bare gjelder visse filer eller mapper → legg den i en **stiavgrenset regel** under `.claude/rules/`, slik at den bare lastes når den er relevant i stedet for å blåse opp hver eneste prompt.
+   - En flertrinnsprosedyre Claude bør følge når en viss type oppgave dukker opp (f.eks. «hvordan vi skriver og tester et nytt API-endepunkt») → pakk den som en **Skill**, som Claude kan kalle frem ved navn i stedet for at instruksen må gjentas i sin helhet hver gang.
+
+3. **Skriv den der Claude faktisk laster den.** Claude Code leser CLAUDE.md ved økt-oppstart og leser regel-frontmatter for å avgjøre når en stiavgrenset regel gjelder. Skriver du rettelsen i feil fil (eller lar den bli værende bare i chatten), fordamper den ved neste økt eller kompaktering.
+
+4. **Hold instruksjonene korte og spesifikke.** Beste praksis er å holde CLAUDE.md kort, avgrense regler til den delen av kodebasen de faktisk gjelder, og legge teamprosedyrer i skills i stedet for å proppe alt inn i én stor minnefil — samme kontekstkostnads-avveininger som gjelder for enhver funksjon som lastes inn i hver prompt.
+
+5. **Håndhev det som ikke kan ha unntak, med hooks.** Noen rettelser er ikke preferanser, men harde regler (f.eks. «commit aldri hemmeligheter», «kjør alltid formatereren»). For disse er en skriftlig instruks ikke nok — kombiner den med en Stop-hook eller tillatelsesregel slik at sjekken kjøres deterministisk i stedet for å avhenge av at Claude husker den.
+
+6. **Revider med jevne mellomrom.** Fordi CLAUDE.md og regler hoper seg opp over tid, dekker dokumentert feilsøkingsveiledning tilfeller som «Claude følger ikke CLAUDE.md-filen min» eller «CLAUDE.md-filen min er for stor» — begge er symptomer på at rettelser legges til uten noen gang å bli luket ut eller omorganisert til regler/skills.
+
+Dette er kjernen i «config drift»-mønsteret: gjentatte rettelser er bevis på at den skriftlige konfigurasjonen har driftet vekk fra de faktiske arbeidskonvensjonene, og løsningen er å behandle hver rettelse som en diff som skal appliseres på CLAUDE.md, en regel eller en skill — ikke bare på den pågående samtalen.
+
+## Prøv det selv
+
+Si at du har rettet Claude to ganger på en uke for å bruke `fetch` direkte i stedet for prosjektets innpakkede HTTP-klient. I stedet for å rette det en tredje gang, legg til en stiavgrenset regel:
+
+```markdown
+---
+# .claude/rules/http-client.md
+description: Bruk den delte HTTP-klienten i stedet for rå fetch
+paths:
+  - "src/**/*.ts"
+---
+
+Kall aldri `fetch` direkte i applikasjonskode.
+Importer og bruk alltid `fetchClient` fra `src/lib/http-client.ts`.
+Den håndterer allerede auth-headere, retries og feil-logging.
+```
+
+Deretter, for en gjentakende flertrinns-rettelse — som «når du legger til en ny API-rute, oppdater også OpenAPI-spesifikasjonen og legg til en integrasjonstest» — pakk det som en Skill i stedet for en regel, siden det er en prosedyre og ikke en begrensning:
+
+```
+/skill create api-route-checklist
+```
+
+og beskriv trinnene (oppdater rute, oppdater OpenAPI-spec, legg til test, kjør lint) slik at Claude kan kalle frem hele sjekklisten neste gang du ber det legge til et endepunkt, i stedet for at du må stave ut hvert trinn på nytt.
+
+## Når du bør bruke det (og når ikke)
+
+**Bruk dette mønsteret når:**
+- Du har rettet Claude for samme ting mer enn én gang — det er terskelsignalet, ikke en engangs-nøyaktighet.
+- Rettelsen er stabil (en reell teamkonvensjon), ikke et engangsunntak.
+- Rettelsen er prosedyremessig nok til å ha nytte av en regel eller skill fremfor å bli forklart på nytt i prosa hver gang.
+
+**Vær forsiktig når:**
+- «Rettelsen» egentlig er en engangs skjønnsvurdering — å kodifisere den legger bare støy til hver fremtidig prompt uten gjentakende nytte.
+- Regelen ikke tåler noen unntak — en skriftlig instruks i CLAUDE.md kan fortsatt bli hoppet over under kontekstpress; bruk en hook eller tillatelsesregel i stedet slik at den håndheves deterministisk.
+- Du bare legger til uten å luke ut — en CLAUDE.md som vokser ukontrollert blir for stor til å lastes effektivt, og er nøyaktig den «Claude følger ikke CLAUDE.md-filen min»-feilmodusen dokumentasjonen advarer mot. Revider jevnlig og flytt stabilt, bredt gjeldende innhold til regler eller skills, og slett det som ikke lenger stemmer.
+- Rettelsen er svært stiavgrenset — å dumpe den i den prosjektbrede CLAUDE.md i stedet for en avgrenset `.claude/rules/`-fil sløser med kontekst på hver eneste urelaterte oppgave.
+
+## Kilder
+
+- https://code.claude.com/docs/en/memory.md
+- https://code.claude.com/docs/en/best-practices.md
+- https://code.claude.com/docs/en/features-overview.md
