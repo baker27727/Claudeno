@@ -66,3 +66,7 @@ Krever `openpyxl`, `pandas` og `markitdown` (Python, normalt forhåndsinstallert
 - `.xlsm`-makroer forsvinner ved innlasting med mindre `keep_vba=True` angis eksplisitt.
 - Sammenslåtte celler godtar kun skriving til øverste venstre ankercelle; andre celler i området er skrivebeskyttet.
 - Denne ferdigheten passer ikke når leveransen er et Word-dokument, en HTML-rapport, et frittstående skript, en databasepipeline, eller integrasjon mot Google Sheets API — selv om tabelldata er involvert.
+
+## Oppdatering fra kilde
+
+Oppstrøms SKILL.md definerer nå mer eksplisitt når denne ferdigheten skal brukes: når en regnearkfil er primær input eller output, inkludert tilfeldige referanser til filer på navn eller sti. Den dekker også omstrukturering av rotete tabelldata til ordentlige regneark, med regneark som alltid leveransen. Omvendt brukes den ikke når leveransen er Word-dokument, HTML-rapport, frittstående Python-skript, databasepipeline eller Google Sheets API-integrasjon.
