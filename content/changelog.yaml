@@ -1,3 +1,13 @@
+- id: "2.1.358"
+  version: "2.1.358"
+  date: "2026-12-26"
+  entry:
+    en: "Windows: Improved auto mode to check an `rm` in Git Bash whose target isn't
+      written out, such as `cd out && rm -rf *`, instead of asking or refusing"
+    no: "Windows: Forbedret auto-modus for å sjekke en `rm` i Git Bash hvis
+      målgruppe ikke er skrevet ut, for eksempel `cd out && rm -rf *`, i stedet
+      for å spørre eller nekte"
+  sources: []
 - id: "2.1.267"
   version: "2.1.267"
   date: "2026-09-10"
