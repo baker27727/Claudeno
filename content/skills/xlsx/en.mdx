@@ -66,3 +66,7 @@ Requires `openpyxl`, `pandas`, and `markitdown` (Python, normally preinstalled �
 - `.xlsm` macros are dropped on load unless `keep_vba=True` is passed explicitly.
 - Merged cells only accept writes to the top-left anchor cell; other cells in the range are read-only.
 - This skill is not appropriate when the deliverable is a Word document, HTML report, standalone script, database pipeline, or Google Sheets API integration — even if tabular data is involved.
+
+## Source update
+
+The upstream SKILL.md now explicitly lists supported spreadsheet file types (`.xlsx`, `.xlsm`, `.xltx`, `.csv`, `.tsv`) in the description and clarifies when the skill should trigger — especially when the deliverable must be a spreadsheet file — and when it should not (Word documents, HTML reports, standalone scripts, database pipelines, Google Sheets API integrations). The license field format has been simplified.
