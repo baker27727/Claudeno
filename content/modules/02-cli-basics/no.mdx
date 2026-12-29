@@ -188,3 +188,7 @@ Nytt i 2.1.261: Bruk --append-subagent-system-prompt-file for å lese underagent
 - **Slash-kommando-treff**: Slash-kommandoer skrevet midt i ledeteksten viser nå treff i en liste (trykk Tab for å ekspandere utenfor fullskjerm), og plugin-ferdigheter finnes etter barnenavnet (2.1.265).
 
 - **Arbeidsmappepersistens i ikke-interaktive økter**: `cd`-kommandoer beholder seg nå på tvers av svinger i hodeløse økter (`-p` med stream-json-output, Agent SDK, skyøkter), og fikser shell-mappeomstillinger ved hver brukermelding (2.1.265).
+
+## Nytt i v2.1.358
+
+Auto-modus på Windows analyserer nå `rm`-kommandoer i Git Bash på en sikker måte selv når slettingsmålet ikke er direkte skrevet ut på kommandolinjen (for eksempel `cd out && rm -rf *`). Tidligere ville Claude Code enten spørre om tillatelse eller nekte slike operasjoner; nå fortsetter den med forbedret sikkerhet.

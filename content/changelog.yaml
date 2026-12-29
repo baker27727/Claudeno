@@ -1,3 +1,14 @@
+- id: "2.1.358"
+  version: "2.1.358"
+  date: "2026-12-29"
+  entry:
+    en: "Windows: Improved auto mode to safely handle `rm` commands in Git Bash
+      whose target isn't directly visible (e.g., `cd out && rm -rf *`), instead
+      of prompting or refusing execution."
+    no: "Windows: Forbedret auto-modus til å håndtere `rm`-kommandoer i Git Bash på
+      en sikker måte når målet ikke er direkte synlig (f.eks. `cd out && rm -rf
+      *`), i stedet for å spørre eller nekte kjøring."
+  sources: []
 - id: "2.1.267"
   version: "2.1.267"
   date: "2026-09-10"
