@@ -1,5 +1,141 @@
 [
   {
+    "topic": "Claude Code prompt caching cache invalidation: mapping actions to context preservation",
+    "status": "candidate",
+    "score": {
+      "frequency": 0.25,
+      "recency": 0.96,
+      "engagement": 0.5,
+      "gap": 1,
+      "total": 0.603
+    },
+    "matchedSources": [
+      "docs_map"
+    ],
+    "whyItMatters": "Understanding which actions (model switches, effort changes, MCP/plugin changes, permission mode shifts) preserve or invalidate Claude Code's prompt cache is essential for optimizing latency and cost in long-running sessions.",
+    "firstSeen": "2026-12-29T13:21:52.030Z",
+    "lastSeen": "2026-12-29T13:21:52.030Z"
+  },
+  {
+    "topic": "Claude Code thinking display titles (beta): real-time reasoning transparency without full summaries",
+    "status": "candidate",
+    "score": {
+      "frequency": 0.25,
+      "recency": 0,
+      "engagement": 0.5,
+      "gap": 1,
+      "total": 0.363
+    },
+    "matchedSources": [
+      "anthropic_changelog"
+    ],
+    "whyItMatters": "Thinking titles (beta) show users what Claude is reasoning about with short status lines instead of full thinking summaries—a UX pattern for agentic interfaces where transparency without verbosity matters.",
+    "firstSeen": "2026-12-29T13:21:52.030Z",
+    "lastSeen": "2026-12-29T13:21:52.030Z"
+  },
+  {
+    "topic": "Claude Code memory management: CLAUDE.md, auto memory, and rules organization for teams",
+    "status": "candidate",
+    "score": {
+      "frequency": 0.25,
+      "recency": 0.96,
+      "engagement": 0.5,
+      "gap": 1,
+      "total": 0.603
+    },
+    "matchedSources": [
+      "docs_map"
+    ],
+    "whyItMatters": "CLAUDE.md files, auto memory, and `.claude/rules/` let teams encode project-specific constraints and workflows into Claude Code sessions at scale—essential for governance, consistency, and hand-offs across developers.",
+    "firstSeen": "2026-12-29T13:21:52.030Z",
+    "lastSeen": "2026-12-29T13:21:52.030Z"
+  },
+  {
+    "topic": "Claude Code context window management: compaction, checkpoint undo, and permission controls",
+    "status": "candidate",
+    "score": {
+      "frequency": 0.25,
+      "recency": 0.96,
+      "engagement": 0.5,
+      "gap": 1,
+      "total": 0.603
+    },
+    "matchedSources": [
+      "docs_map"
+    ],
+    "whyItMatters": "Claude Code's context window fills with long conversations; understanding compaction, checkpoints for reverting changes, and permission controls enables effective delegation and prevents costly re-runs in multi-turn agentic workflows.",
+    "firstSeen": "2026-12-29T13:21:52.030Z",
+    "lastSeen": "2026-12-29T13:21:52.030Z"
+  },
+  {
+    "topic": "Claude Code project workflows: threads, pull requests, and async collaboration patterns",
+    "status": "candidate",
+    "score": {
+      "frequency": 0.25,
+      "recency": 0.96,
+      "engagement": 0.5,
+      "gap": 1,
+      "total": 0.603
+    },
+    "matchedSources": [
+      "docs_map"
+    ],
+    "whyItMatters": "Claude Code Projects organize multi-thread async work with pull request reviews, approval gates, and standing context—a scalable pattern for teams that want orchestrated AI coding without synchronous agent control.",
+    "firstSeen": "2026-12-29T13:21:52.030Z",
+    "lastSeen": "2026-12-29T13:21:52.030Z"
+  },
+  {
+    "topic": "Resumable Messages in Claude API for interrupted long-running requests",
+    "status": "candidate",
+    "score": {
+      "frequency": 0.25,
+      "recency": 0.46,
+      "engagement": 0.5,
+      "gap": 1,
+      "total": 0.478
+    },
+    "matchedSources": [
+      "anthropic_changelog"
+    ],
+    "whyItMatters": "Resumable Messages (beta) lets Claude continue from pause points, timeouts, or max_tokens stops using resumption tokens—critical for long agentic workflows that reliably need to pick up where they left off without full re-execution.",
+    "firstSeen": "2026-12-29T13:21:52.029Z",
+    "lastSeen": "2026-12-29T13:21:52.029Z"
+  },
+  {
+    "topic": "Migrating Claude Opus 5.6 and Sonnet 5.6: thinking summaries timing and schema enforcement",
+    "status": "candidate",
+    "score": {
+      "frequency": 0.25,
+      "recency": 0.389,
+      "engagement": 0.5,
+      "gap": 1,
+      "total": 0.46
+    },
+    "matchedSources": [
+      "anthropic_changelog"
+    ],
+    "whyItMatters": "Claude Opus 5.6 and Sonnet 5.6 have breaking changes: thinking summaries now arrive after reasoning ends, thinking is always-on on Sonnet 5.6, and a new schema_enforcement_failed stop reason can break production code without explicit handling.",
+    "firstSeen": "2026-12-29T13:21:52.029Z",
+    "lastSeen": "2026-12-29T13:21:52.029Z"
+  },
+  {
+    "topic": "OpenTelemetry tracing for Claude API: observability across Messages, MCP, and Managed Agents",
+    "status": "candidate",
+    "score": {
+      "frequency": 0.25,
+      "recency": 0.032,
+      "engagement": 0.5,
+      "gap": 1,
+      "total": 0.371
+    },
+    "matchedSources": [
+      "anthropic_changelog"
+    ],
+    "whyItMatters": "OpenTelemetry export for Claude API is now out of beta, covering Messages API requests, MCP tool calls, Managed Agents compactions, and advisor model reasoning—enabling full observability and cost tracking across agentic workflows.",
+    "firstSeen": "2026-12-29T13:21:52.029Z",
+    "lastSeen": "2026-12-29T13:21:52.029Z"
+  },
+  {
     "topic": "Cross-device Claude Code coordination with Remote Control and persistent session migration",
     "status": "published",
     "score": {
