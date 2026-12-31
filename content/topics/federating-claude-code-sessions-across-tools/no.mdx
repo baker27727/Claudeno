@@ -1,0 +1,114 @@
+---
+title: "Federering av Claude Code-økter på tvers av verktøy: overlevering og kontekstbroer"
+description: "Utviklere bygger CLI-agnostiske overleveringslag som flytter en pågående økt mellom Claude Code, Codex og andre agenter — uten å miste konteksten. Her er hva som er på vei, hvordan økt-gjenopptak faktisk fungerer, og hvor grensene går."
+discoveredAt: "2026-09-01T09:49:18.124Z"
+updatedDate: "2026-12-31T13:45:16.484Z"
+author: "Claude Code Learn"
+trendScore: 0.64
+scoreBreakdown:
+  frequency: 0.5
+  recency: 0.971
+  engagement: 0.288
+  gap: 1
+tags:
+  - "Claude Code"
+  - "sessions"
+  - "interoperability"
+  - "MCP"
+  - "remote control"
+  - "multi-agent"
+  - "context window"
+sources:
+  - "https://code.claude.com/docs/en/sessions.md"
+  - "https://code.claude.com/docs/en/remote-control.md"
+  - "https://code.claude.com/docs/en/how-claude-code-works.md"
+  - "https://code.claude.com/docs/en/context-window.md"
+  - "https://github.com/stablyai/orca"
+  - "https://github.com/pingdotgg/t3code"
+  - "https://github.com/openbot-hub/openbot"
+  - "https://github.com/JamesonMa/agent-babysitter"
+  - "https://github.com/anycu/any-computer-use"
+  - "https://github.com/amateurhour81/claudebus"
+relatedModules:
+  - "headless-mode"
+  - "checkpointing"
+  - "mcp-servers"
+  - "cli-basics"
+relatedUseCases: []
+relatedSkills: []
+draft: false
+# Verified against Claude Code 2.1.267
+---
+## Kort oppsummert
+
+En voksende bølge av åpen kildekode-verktøy (flåtestyrere, broer og dashboard for flere CLI-er) prøver å la deg overføre en kodeøkt mellom Claude Code, Codex, Gemini CLI og andre agenter uten å miste samtaletilstanden. Claude Code har allerede byggeklossene for dette innad i verktøyet — gjenopptakbare økter, Remote Control og veksling mellom sky og lokal kjøring — men det tverrverktøys "føderasjonslaget" (standardiserte overleveringsformater, delte kontekstbroer) bygges for øyeblikket av community, ikke av Anthropic, og det finnes ingen standardisert protokoll ennå.
+
+## Hva er nytt
+
+Anthropics egen dokumentasjon beskriver flere førsteparts-mekanismer som gjør øktportabilitet mulig innad i Claude Code: økter kan gjenopptas med full tilstand gjenopprettet, Remote Control lar deg starte en økt på én enhet og fortsette den fra telefonen eller nettleseren (inkludert å forke en økt fra nettleseren), og en økt kan flyttes mellom lokal og sky-kjøring. På API-siden har Anthropic i tillegg lansert **Resumable Messages** (beta): et svar som stopper ved `max_tokens`, en tidsavbrudd på serveren, eller `pause_turn`, kan returnere et gjenopptakelses-token, og klienten sender tokenet pluss de fullførte blokkene tilbake slik at modellen fortsetter nøyaktig der den slapp — en grunnbyggestein som er direkte relevant for ethvert verktøy som prøver å bygge bro for en økt på tvers av prosesser eller maskiner.
+
+Utenfor Anthropic viser GitHub-økosystemet at selve føderasjonsmønsteret er i ferd med å formes: flerarget-"flåte"-styrere og dashboard (f.eks. verktøy som lar deg "styre Claude Code, Codex og mer fra hvilken som helst datamaskin eller telefon", eller "samle Codex, Claude Code, Gemini og Grok i ett lokalt skrivebordsarbeidsrom") og lettere interop-prosjekter (en LAN-meldingsbuss for AI-kodeagenter, en hodeløs multi-økt-orkestrator/MCP-server som dekker Claude Code, Codex og OpenCode, og et verktøy som lar agenter dele skjermtilgang på tvers av CLI-er). Dette er uavhengige, overlappende forsøk på samme problem: gi enhver agent-CLI en felles overleveringskontrakt slik at en økt ikke er låst til verktøyet som startet den.
+
+## Slik fungerer det
+
+Innad i Claude Code hviler øktkontinuitet på noen konkrete mekanismer:
+
+1. **Øktidentitet og lagring.** Hver økt har transkripsjoner lagret lokalt (og kan navngis, arkiveres eller lokaliseres via øktvelgeren). Å gjenoppta en økt gjenoppretter tilstanden dens — inkludert flagg du opprinnelig ga og tillatelsesmodus — i stedet for å spille av hele samtalen på nytt som ren tekst.
+2. **Håndtering av kontekstvinduet.** Kontekstvinduet er den faktiske tilstanden som overføres: hva som overlever `/compact`, hva Claude Code legger til automatisk, og hvordan skills/subagenter brukes for å unngå at det fylles opp. Enhver tverrverktøys overlevering må enten serialisere dette vinduet eller rekonstruere et tilsvarende i målverktøyet — det finnes ikke noe førsteparts tverr-CLI-skjema for dette i dag.
+3. **Remote Control som transport.** Remote Control kobler en kjørende lokal økt til en annen enhet (telefon, nettleser) over en tilkobling som krever et Claude-abonnement og et fullomfangs innloggingstoken. Du kan forke en økt fra nettleseren, noe som betyr at overleveringsmekanismen (fork + fortsett et annet sted) allerede finnes innad i verktøyet. Den er eksplisitt avgrenset til å fortsette *den samme* Claude Code-økten, ikke eksportere den til en annen agent.
+4. **Resumable Messages på API-nivå.** Når et Messages API-svar settes på pause (treffer `max_tokens`, tidsavbrudd, eller returnerer `pause_turn`), kan det returnere et gjenopptakelses-token. Den som kaller sender tokenet tilbake sammen med de allerede produserte innholdsblokkene, og generering fortsetter fra akkurat det punktet. Dette er det laveste-nivå-primitivet en tredjeparts bro kunne brukt for å unngå å sende hele transkripsjonen på nytt når en økt tas opp igjen.
+5. **Community-broer fyller tverr-CLI-gapet.** Prosjekter som flåtestyrere og MCP-baserte orkestratorer ligger utenfor Claude Code og fungerer typisk ved å normalisere hver CLIs økt-/transkripsjonsformat til et felles lager (eller en meldingsbuss) og spille av eller injisere konteksten på nytt inn i hvilken agent som helst som tar over oppgaven neste gang. Ingenting av dette er standardisert av Anthropic — det er limkode vedlikeholdt av enkeltprosjekter, noe som betyr at formatkompatibilitet kan brytes når én av CLI-ene endrer sitt interne øktformat.
+
+## Prøv det selv
+
+Innebygd Claude Code-overlevering (enhet til enhet, samme verktøy):
+
+```bash
+# På bærbar PC: start en økt, aktiver deretter remote control
+claude
+> /remote-control
+
+# Fra telefonen eller nettleseren (tilkoblet enhet):
+# - se den levende økten
+# - fork den for å forgrene uten å røre originalen
+# - fortsett den forkede økten uavhengig
+```
+
+Gjenopptak av en bestemt økt senere, med gjenoppretting av flagg og tillatelsesmodus:
+
+```bash
+claude --resume <session-id-eller-navn>
+```
+
+For tverrverktøys overlevering i dag er det realistiske mønsteret å eksportere det Claude Code allerede gir deg — økttranskripsjoner og kontekst som overlever `/compact` — og mate det inn i en annen agents prompt eller minnefil, i stedet for å stole på en ferdig universell "teleport" mellom CLI-er:
+
+```bash
+# Undersøk hva som beholdes i konteksten etter komprimering
+claude
+> /context
+
+# Eksporter transkripsjonsdata for bruk i et annet verktøy/agent
+# (plassering avhenger av navngivingen på prosjektmappen din)
+ls ~/.claude/projects/
+```
+
+## Når du bør bruke det (og når ikke)
+
+Bruk Claude Codes innebygde øktgjenopptak og Remote Control når du holder deg innenfor Claude Code og bare bytter enhet eller går bort fra terminalen — dette er en støttet, førsteparts vei med definert gjenopprettingsoppførsel (flagg, tillatelsesmodus) og klare feiltilstander dokumentert i feilsøkingsveiledningen.
+
+Grip til et community-overleverings-/broverktøy bare når du bevisst trenger at flere ulike agent-CLI-er (f.eks. Claude Code pluss Codex) jobber med samme oppgavepool, og du er komfortabel med at brolaget er tredjeparts limkode, ikke en Anthropic-støttet kontrakt — noe som betyr at det kan brekke stille når én CLI endrer sitt øktlagringsformat, og det utvider tillitsgrensen din (en delt meldingsbuss eller orkestrator trenger vanligvis leseadgang til hver agents øktdata).
+
+Unngå det når datalagring eller compliance betyr noe: å flytte øktinnhold utenfor Claude Codes egen lagring og transport omgår kontroller som datalokasjon og lagringspolicyer som gjelder direkte for Claude Platform. Unngå også å stole på noe av dette for `max_tokens`/tidsavbrudd-gjenoppretting på tvers av verktøy — Resumable Messages er et API-nivå-primitiv for samme samtale, ikke et tverr-agent overleveringsformat, og det er foreløpig i beta.
+
+## Kilder
+
+- https://code.claude.com/docs/en/sessions.md
+- https://code.claude.com/docs/en/remote-control.md
+- https://code.claude.com/docs/en/how-claude-code-works.md
+- https://code.claude.com/docs/en/context-window.md
+- https://github.com/stablyai/orca
+- https://github.com/pingdotgg/t3code
+- https://github.com/openbot-hub/openbot
+- https://github.com/JamesonMa/agent-babysitter
+- https://github.com/anycu/any-computer-use
+- https://github.com/amateurhour81/claudebus

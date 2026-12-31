@@ -1,0 +1,83 @@
+---
+title: "Turning Repeated Claude Code Corrections into Reusable Skills"
+description: "When you keep correcting Claude Code for the same mistake, that correction is a signal — codify it as a rule or skill instead of repeating yourself every session."
+discoveredAt: "2026-09-01T09:49:18.124Z"
+updatedDate: "2026-12-31T13:46:16.376Z"
+author: "Claude Code Learn"
+trendScore: 0.606
+scoreBreakdown:
+  frequency: 0.5
+  recency: 0.899
+  engagement: 0.223
+  gap: 1
+tags:
+  - "claude-code"
+  - "skills"
+  - "claude-md"
+  - "rules"
+  - "memory"
+  - "workflow"
+  - "configuration-drift"
+sources:
+  - "https://code.claude.com/docs/en/memory.md"
+  - "https://code.claude.com/docs/en/best-practices.md"
+  - "https://code.claude.com/docs/en/features-overview.md"
+relatedModules:
+  - "memory"
+  - "skills"
+  - "subagents"
+relatedUseCases: []
+relatedSkills: []
+draft: false
+# Verified against Claude Code 2.1.267
+---
+# Turning Repeated Claude Code Corrections into Reusable Skills
+
+## Quick summary
+
+If you find yourself typing the same correction to Claude Code over and over — "use our internal logger, not `console.log`," "always run migrations before tests," "don't touch the generated client" — that repetition is a signal, not a chore. Instead of re-explaining it every session, turn it into a CLAUDE.md rule, a path-scoped rule file, or a packaged skill so Claude applies it automatically next time. This pattern-extraction technique has recently been discussed as "configuration drift" detection: diffing what you keep correcting against what's actually documented for the agent.
+
+## What's new
+
+A recent community discussion ("Turn repeated coding-agent corrections into rules/skills") and related open-source tooling (config-drift-checker, drydock-style projects) point at the same workflow gap: developers manually repeat the same corrections to coding agents instead of codifying them once. The underlying idea maps directly onto features Claude Code already ships: `CLAUDE.md` files, the `.claude/rules/` directory for path-specific rules, and Skills for packaging multi-step procedures. Claude Code's own best-practices guidance explicitly frames this as a workflow: give Claude a check to run, put team procedures in skills, and scope rules to the part of the codebase they apply to, rather than letting instructions balloon in a single file. Auto memory and the `/memory` command also make it easier to see what Claude already inferred on its own, which helps you spot where a repeated correction should become a permanent rule instead of a one-off note.
+
+## How it works
+
+The mechanism has three layers, and picking the right one matters:
+
+1. **CLAUDE.md** — project- or user-level instructions loaded into every session. Good for broad, stable conventions ("we use pnpm, not npm"). Keep it short: an overloaded CLAUDE.md is harder for Claude to follow consistently, and the docs explicitly recommend auditing instruction files rather than letting them grow unbounded.
+2. **`.claude/rules/`** — path-specific rule files. This is the right layer for corrections that only apply to part of a codebase (e.g., "don't edit files under `generated/`"). Rules can be scoped by path, shared across projects via symlinks, or set at the user level, which matches the "configuration drift" pattern: a correction you gave in one directory shouldn't silently apply everywhere.
+3. **Skills** — packaged, invokable procedures for multi-step team workflows (e.g., "how we cut a release," "how we write a migration"). Skills are the mechanism Claude Code's own best-practices page points to for "team procedures," and they're loaded on demand rather than consuming context every turn, unlike CLAUDE.md content.
+
+The practical extraction loop looks like this:
+- Notice you've given the same correction more than once.
+- Decide its scope: universal (CLAUDE.md), path-specific (rules), or procedural/multi-step (skill).
+- Write it down once, in the matching location, with enough specificity that Claude can self-check against it — the docs' advice to "give Claude a check to run" applies here: a rule that states a verifiable condition (run this command, check this file exists) is enforceable; a vague preference is not.
+- For corrections that must never be skipped, back them with a hook (e.g., a Stop hook) instead of relying on the model to remember, since hooks enforce deterministically where instructions only encourage.
+- Periodically audit CLAUDE.md and rules files — this is the "drift" check: are the documented rules still what you're actually correcting for, or has the real behavior moved on?
+
+## Hands-on example
+
+A minimal loop you can run today: after you notice a repeated correction, ask Claude to help you file it correctly rather than writing the rule from memory yourself.
+
+```
+You keep having to tell me to add error-code comments above every
+thrown exception in src/api/. Turn this into a path-specific rule
+under .claude/rules/ scoped to src/api/, with the exact phrasing you'd
+want to see so you don't need correcting on this again. Then show me
+the rule file before saving it.
+```
+
+Expected result: Claude proposes a new file such as `.claude/rules/api-errors.md` with frontmatter scoping it to `src/api/**`, a short directive, and possibly a one-line check (e.g., "every `throw new` statement must be preceded by a `// ERR-xxx:` comment"). You review and commit it — now the correction is enforced going forward instead of repeated by hand.
+
+## When to use it (and when not to)
+
+Use this pattern when a correction has repeated at least twice and is specific enough to state as a rule or check — naming conventions, forbidden directories, required steps before a commit, house style for a particular module. It's also worth doing when you notice auto memory or your own habits drifting from what's actually documented; that drift is exactly what "configuration drift" tooling tries to surface.
+
+Don't do it for one-off, context-specific feedback that won't recur, or for corrections so vague they can't be checked ("be more careful" isn't a rule). Don't dump everything into a single growing CLAUDE.md — an overloaded file is harder for Claude to apply consistently, which is why path-scoped rules and skills exist as separate layers. And for anything that must never be violated — not just "usually followed" — back the instruction with a hook rather than trusting the model to remember a written rule, since hooks enforce deterministically while instructions only increase the odds Claude complies.
+
+## Sources
+
+- https://code.claude.com/docs/en/memory.md
+- https://code.claude.com/docs/en/best-practices.md
+- https://code.claude.com/docs/en/features-overview.md

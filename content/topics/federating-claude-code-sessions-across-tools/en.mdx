@@ -1,0 +1,114 @@
+---
+title: "Federating Claude Code Sessions Across Tools: Handoff and Context Bridging"
+description: "Developers are building CLI-agnostic handoff layers that move a running session between Claude Code, Codex, and other agents — preserving context instead of starting over. Here's what's shipping, how session resume actually works under the hood, and where the limits are."
+discoveredAt: "2026-09-01T09:49:18.124Z"
+updatedDate: "2026-12-31T13:45:16.483Z"
+author: "Claude Code Learn"
+trendScore: 0.64
+scoreBreakdown:
+  frequency: 0.5
+  recency: 0.971
+  engagement: 0.288
+  gap: 1
+tags:
+  - "Claude Code"
+  - "sessions"
+  - "interoperability"
+  - "MCP"
+  - "remote control"
+  - "multi-agent"
+  - "context window"
+sources:
+  - "https://code.claude.com/docs/en/sessions.md"
+  - "https://code.claude.com/docs/en/remote-control.md"
+  - "https://code.claude.com/docs/en/how-claude-code-works.md"
+  - "https://code.claude.com/docs/en/context-window.md"
+  - "https://github.com/stablyai/orca"
+  - "https://github.com/pingdotgg/t3code"
+  - "https://github.com/openbot-hub/openbot"
+  - "https://github.com/JamesonMa/agent-babysitter"
+  - "https://github.com/anycu/any-computer-use"
+  - "https://github.com/amateurhour81/claudebus"
+relatedModules:
+  - "headless-mode"
+  - "checkpointing"
+  - "mcp-servers"
+  - "cli-basics"
+relatedUseCases: []
+relatedSkills: []
+draft: false
+# Verified against Claude Code 2.1.267
+---
+## Quick summary
+
+A growing wave of open-source tools (fleet managers, bridges, and multi-CLI dashboards) are trying to let you hand a coding session off between Claude Code, Codex, Gemini CLI, and other agents without losing conversation state. Claude Code itself already ships the building blocks for this — resumable sessions, Remote Control, and cloud/local session switching — but the cross-tool "federation" layer (standardized handoff formats, shared context bridges) is currently being built by the community, not by Anthropic, and it's not a standardized protocol yet.
+
+## What's new
+
+Anthropic's own docs describe several first-party mechanisms that make session portability possible within Claude Code: sessions can be resumed with their full state restored, Remote Control lets you start a session on one device and continue it from your phone or browser (including forking a session from the browser), and a session can move between local and cloud execution. Separately, on the API side, Anthropic has shipped **Resumable Messages** (beta): a response that stops at `max_tokens`, a server timeout, or `pause_turn` can return a resumption token, and the client sends the token plus the completed blocks back so the model continues exactly where it left off — a primitive that's directly relevant to any tool trying to bridge a session across processes or machines.
+
+Outside Anthropic, the GitHub ecosystem shows the actual federation pattern forming: multi-agent "fleet" managers and dashboards (e.g., tools that let you "control Claude Code, Codex and more from any computer or phone," or "bring Codex, Claude Code, Gemini and Grok together in one local-first desktop workspace") and lighter-weight interop projects (an LAN message bus for AI coding agents, a headless multi-session orchestrator/MCP server spanning Claude Code, Codex, and OpenCode, and a tool letting agents share computer-use access across CLIs). These are independent, overlapping efforts at the same problem: give any agent CLI a common handoff contract so a session isn't locked to the tool that started it.
+
+## How it works
+
+Within Claude Code, session continuity rests on a few concrete mechanisms:
+
+1. **Session identity and storage.** Each session has transcripts stored locally (and can be named, archived, or located via the session picker). Resuming a session restores its state — including flags you originally passed, and permission mode — rather than replaying the whole conversation as fresh text.
+2. **Context window management.** The context window is the actual state being handed off: what survives `/compact`, what Claude Code auto-adds, and how skills/subagents are used to keep it from filling up. Any cross-tool handoff has to either serialize this window or reconstruct an equivalent one in the target tool — there's no first-party cross-CLI schema for this today.
+3. **Remote Control as a transport.** Remote Control connects a running local session to another device (phone, browser) over a connection that requires a Claude subscription and a full-scope login token. You can fork a session from the browser, meaning the handoff mechanism (fork + continue elsewhere) already exists intra-tool. It explicitly is scoped to continuing *the same* Claude Code session, not exporting it to a different agent.
+4. **Resumable Messages at the API layer.** When a Messages API response pauses (hits `max_tokens`, times out, or returns `pause_turn`), it can return a resumption token. The caller sends the token back with the already-produced content blocks, and generation continues from that exact point. This is the lowest-level primitive a third-party bridge could use to avoid re-sending an entire transcript when picking a session back up.
+5. **Community bridges fill the cross-CLI gap.** Projects like fleet managers and MCP-based orchestrators sit outside Claude Code and typically work by normalizing each CLI's session/transcript format into a common store (or message bus) and replaying or re-injecting that context into whichever agent picks up the task next. None of this is standardized by Anthropic — it's glue code maintained by individual projects, which means format compatibility can break as any one CLI changes its internal session format.
+
+## Hands-on example
+
+Native Claude Code handoff (device to device, same tool):
+
+```bash
+# On your laptop: start a session, then enable remote control
+claude
+> /remote-control
+
+# From your phone or browser (connected device):
+# - see the live session
+# - fork it to branch off without touching the original
+# - continue the forked session independently
+```
+
+Resuming a specific session later, restoring its flags and permission mode:
+
+```bash
+claude --resume <session-id-or-name>
+```
+
+For cross-tool handoff today, the realistic pattern is to export what Claude Code already gives you — session transcripts and `/compact`-surviving context — and feed it into another agent's prompt or memory file, rather than relying on a drop-in universal "teleport" between CLIs:
+
+```bash
+# Inspect what's kept in context after compaction
+claude
+> /context
+
+# Export transcript data for use by another tool/agent
+# (location depends on your project directory naming)
+ls ~/.claude/projects/
+```
+
+## When to use it (and when not to)
+
+Use native Claude Code session resume and Remote Control when you're staying within Claude Code and just switching devices or stepping away from the terminal — this is a supported, first-party path with defined restore behavior (flags, permission mode) and clear failure states documented in the troubleshooting guide.
+
+Reach for a community handoff/bridge tool only when you deliberately need multiple different agent CLIs (e.g., Claude Code plus Codex) working the same task pool, and you're comfortable that the bridging layer is third-party glue, not an Anthropic-supported contract — meaning it can silently break when any one CLI changes its session storage format, and it widens your trust boundary (a shared message bus or orchestrator typically needs read access to each agent's session data).
+
+Avoid it when data retention or compliance matters: moving session content outside Claude Code's own storage and transport sidesteps controls like data residency and retention policies that apply to the Claude Platform directly. Also avoid relying on any of this for `max_tokens`/timeout recovery across tools — Resumable Messages is an API-level, same-conversation primitive, not a cross-agent handoff format, and it's currently in beta.
+
+## Sources
+
+- https://code.claude.com/docs/en/sessions.md
+- https://code.claude.com/docs/en/remote-control.md
+- https://code.claude.com/docs/en/how-claude-code-works.md
+- https://code.claude.com/docs/en/context-window.md
+- https://github.com/stablyai/orca
+- https://github.com/pingdotgg/t3code
+- https://github.com/openbot-hub/openbot
+- https://github.com/JamesonMa/agent-babysitter
+- https://github.com/anycu/any-computer-use
+- https://github.com/amateurhour81/claudebus

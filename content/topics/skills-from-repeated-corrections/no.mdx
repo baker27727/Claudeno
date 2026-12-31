@@ -1,0 +1,83 @@
+---
+title: "Gjør gjentatte korrigeringer av Claude Code om til gjenbrukbare skills"
+description: "Når du stadig korrigerer Claude Code for den samme feilen, er korrigeringen et signal — kodifiser den som en regel eller skill i stedet for å gjenta deg selv i hver økt."
+discoveredAt: "2026-09-01T09:49:18.124Z"
+updatedDate: "2026-12-31T13:46:16.376Z"
+author: "Claude Code Learn"
+trendScore: 0.606
+scoreBreakdown:
+  frequency: 0.5
+  recency: 0.899
+  engagement: 0.223
+  gap: 1
+tags:
+  - "claude-code"
+  - "skills"
+  - "claude-md"
+  - "rules"
+  - "memory"
+  - "workflow"
+  - "configuration-drift"
+sources:
+  - "https://code.claude.com/docs/en/memory.md"
+  - "https://code.claude.com/docs/en/best-practices.md"
+  - "https://code.claude.com/docs/en/features-overview.md"
+relatedModules:
+  - "memory"
+  - "skills"
+  - "subagents"
+relatedUseCases: []
+relatedSkills: []
+draft: false
+# Verified against Claude Code 2.1.267
+---
+# Gjør gjentatte korrigeringer av Claude Code om til gjenbrukbare skills
+
+## Kort oppsummert
+
+Hvis du stadig skriver den samme korrigeringen til Claude Code — «bruk vår interne logger, ikke `console.log`», «kjør alltid migrasjoner før tester», «ikke rør den genererte klienten» — er den gjentakelsen et signal, ikke en plikt. I stedet for å forklare det på nytt hver økt, gjør det om til en CLAUDE.md-regel, en stiavgrenset regelfil, eller en pakket skill, slik at Claude anvender den automatisk neste gang. Denne mønsterutvinningsteknikken omtales nå som «configuration drift»-deteksjon: å sammenligne det du stadig korrigerer mot det som faktisk er dokumentert for agenten.
+
+## Hva er nytt
+
+En fersk diskusjon i fagmiljøet («Turn repeated coding-agent corrections into rules/skills») og relaterte open source-verktøy (config-drift-checker, drydock-lignende prosjekter) peker på samme arbeidsflytmangel: utviklere gjentar manuelt de samme korrigeringene til kodeagenter i stedet for å kodifisere dem én gang. Dette kartlegges direkte mot funksjoner Claude Code allerede har: `CLAUDE.md`-filer, `.claude/rules/`-mappen for stiavgrensede regler, og Skills for å pakke flerstegs prosedyrer. Claude Codes egen anbefaling for beste praksis rammer dette eksplisitt som en arbeidsflyt: gi Claude en sjekk å kjøre, legg teamprosedyrer i skills, og avgrens regler til den delen av kodebasen de gjelder for — i stedet for å la instruksjonene vokse ukontrollert i én fil. Auto-minne og `/memory`-kommandoen gjør det også enklere å se hva Claude allerede har utledet på egen hånd, noe som hjelper deg å oppdage når en gjentatt korrigering bør bli en permanent regel i stedet for et engangsnotat.
+
+## Slik fungerer det
+
+Mekanismen har tre lag, og å velge riktig lag er avgjørende:
+
+1. **CLAUDE.md** — prosjekt- eller brukernivå-instruksjoner som lastes inn i hver økt. Godt egnet for brede, stabile konvensjoner («vi bruker pnpm, ikke npm»). Hold den kort: en overlesset CLAUDE.md er vanskeligere for Claude å følge konsekvent, og dokumentasjonen anbefaler eksplisitt å revidere instruksjonsfiler i stedet for å la dem vokse uten grenser.
+2. **`.claude/rules/`** — stiavgrensede regelfiler. Dette er riktig lag for korrigeringer som kun gjelder deler av en kodebase (f.eks. «ikke rediger filer under `generated/`»). Regler kan avgrenses etter sti, deles mellom prosjekter via symlinker, eller settes på brukernivå — noe som matcher «configuration drift»-mønsteret: en korrigering du ga i én mappe skal ikke stilltiende gjelde overalt.
+3. **Skills** — pakkede, påkallbare prosedyrer for flerstegs teamarbeidsflyter (f.eks. «slik kutter vi en release», «slik skriver vi en migrasjon»). Skills er mekanismen Claude Codes egen side om beste praksis peker på for «teamprosedyrer», og de lastes ved behov i stedet for å bruke kontekst hver tur, i motsetning til CLAUDE.md-innhold.
+
+Den praktiske utvinningsløkken ser slik ut:
+- Legg merke til at du har gitt samme korrigering mer enn én gang.
+- Avgjør omfanget: universell (CLAUDE.md), stiavgrenset (rules), eller prosedyre/flerstegs (skill).
+- Skriv det ned én gang, i riktig lokasjon, med nok presisjon til at Claude kan sjekke seg selv mot det — rådet om å «gi Claude en sjekk å kjøre» gjelder her: en regel som uttrykker en verifiserbar betingelse (kjør denne kommandoen, sjekk at denne filen finnes) er håndhevbar; en vag preferanse er det ikke.
+- For korrigeringer som aldri må hoppes over, bør du støtte dem med en hook (f.eks. en Stop-hook) i stedet for å stole på at modellen husker, siden hooks håndheves deterministisk der instruksjoner kun oppfordrer.
+- Revider CLAUDE.md og regelfiler jevnlig — dette er «drift»-sjekken: er de dokumenterte reglene fortsatt det du faktisk korrigerer for, eller har den reelle atferden endret seg?
+
+## Prøv det selv
+
+En minimal løkke du kan kjøre i dag: etter at du legger merke til en gjentatt korrigering, be Claude hjelpe deg å arkivere den riktig i stedet for å skrive regelen fra minnet selv.
+
+```
+Du må stadig minne meg på å legge til feilkode-kommentarer over hvert
+kastet unntak i src/api/. Gjør dette om til en stiavgrenset regel
+under .claude/rules/ avgrenset til src/api/, med nøyaktig den
+formuleringen du vil se slik at du slipper å bli korrigert på dette
+igjen. Vis meg regelfilen før du lagrer den.
+```
+
+Forventet resultat: Claude foreslår en ny fil, f.eks. `.claude/rules/api-errors.md`, med frontmatter som avgrenser den til `src/api/**`, en kort direktiv, og muligens en enlinjes sjekk (f.eks. «hvert `throw new`-utsagn må ha en `// ERR-xxx:`-kommentar foran seg»). Du gjennomgår og committer den — nå håndheves korrigeringen fremover i stedet for å bli gjentatt for hånd.
+
+## Når du bør bruke det (og når ikke)
+
+Bruk dette mønsteret når en korrigering har gjentatt seg minst to ganger og er spesifikk nok til å uttrykkes som en regel eller sjekk — navnekonvensjoner, forbudte mapper, påkrevde steg før en commit, husstil for en bestemt modul. Det er også verdt å gjøre når du merker at auto-minne eller dine egne vaner avviker fra det som faktisk er dokumentert; det avviket er nøyaktig det «configuration drift»-verktøy prøver å avdekke.
+
+Ikke gjør det for engangstilbakemeldinger som er kontekstspesifikke og ikke vil gjenta seg, eller for korrigeringer som er for vage til å kunne sjekkes («vær mer forsiktig» er ikke en regel). Ikke dump alt inn i én stadig voksende CLAUDE.md — en overlesset fil er vanskeligere for Claude å anvende konsekvent, og det er derfor stiavgrensede regler og skills finnes som separate lag. Og for alt som aldri må brytes — ikke bare «vanligvis følges» — bør du støtte instruksjonen med en hook i stedet for å stole på at modellen husker en skriftlig regel, siden hooks håndheves deterministisk mens instruksjoner kun øker sannsynligheten for at Claude etterlever dem.
+
+## Kilder
+
+- https://code.claude.com/docs/en/memory.md
+- https://code.claude.com/docs/en/best-practices.md
+- https://code.claude.com/docs/en/features-overview.md
