@@ -1,3 +1,12 @@
+- id: "2.1.358"
+  version: "2.1.358"
+  date: "2027-01-01"
+  entry:
+    en: "Version 2.1.358 improves Windows auto mode for Git Bash to handle `rm`
+      commands with implicit targets."
+    no: "Versjon 2.1.358 forbedrer Windows auto-modus for Git Bash til å håndtere
+      `rm`-kommandoer med implisitte mål."
+  sources: []
 - id: "2.1.267"
   version: "2.1.267"
   date: "2026-09-10"
