@@ -6,124 +6,279 @@ import Callout from "../../../src/components/Callout.astro";
 
 # Underagenter
 
-Underagenter er spesialiserte assistenter som utfører en sideoppgave i sitt eget
-kontekstvindu — med en egen systemprompt, begrenset verktøytilgang og uavhengige
-tillatelser — og returnerer bare et sammendrag til hovedsamtalen din. Bruk en når en
-oppgave ellers ville fylt økten din med søkeresultater eller logger du ikke trenger
-igjen.
+Underagenter er spesialiserte AI-assistenter som håndterer spesifikke typer oppgaver. Bruk en når en sideoppgave ellers ville fyllt hovedsamtalen din med søkeresultater, logger eller filinnhold du ikke vil referere igjen: underagenten gjør det arbeidet i sin egen kontekst og returnerer bare et sammendrag.
 
-## Anatomien til en underagent
+Hver underagent kjører i sitt eget kontekstvindu med en egen systemprompt, spesifikk verktøytilgang og dine tillatelsesregler. Den sender også sine egne forespørsler, som teller mot samme bruksgrenser som hovedsamtalen din.
 
-```bash
-cat .claude/agents/code-reviewer.md
+> [!NOTE]
+> Underagenter fungerer innen en enkelt økt. For å kjøre mange uavhengige økter parallelt og overvåke dem fra ett sted, se [bakgrunnsagenter](/no/agent-view/). For separate økter som sender meldinger til hverandre, se [kryssøkt-meldinger](/no/cross-session-messaging/). For et koordinert team av økter Claude spawner og overvåker, se [agent-teams](/no/agent-teams/).
+
+Underagenter hjelper deg med å:
+
+* **Bevare kontekst** ved å holde utforsking og implementering ut av hovedsamtalen
+* **Håndheve begrensninger** ved å begrense hvilke verktøy en underagent kan bruke
+* **Gjenbruke konfigurasjoner** på tvers av prosjekter med bruker-nivå underagenter
+* **Spesialisere oppførsel** med fokuserte systemprompts for spesifikke domener
+* **Kontrollere kostnader** ved å rute oppgaver til raskere, billigere modeller som Haiku
+
+Claude bruker hver underagents beskrivelse til å avgjøre når oppgaver skal delegeres. Når du oppretter en underagent, skriv en tydelig beskrivelse slik Claude vet når den skal brukes.
+
+## Innebygde underagenter
+
+Claude Code inkluderer innebygde underagenter som Claude automatisk bruker når det er passende. Hver arver tillatelsesreglene fra overordnet samtale; de fleste kjører med et begrenset verktøysett.
+
+> [tab] Explore
+>
+> En rask agent optimalisert for søking og analyse av kodeemner.
+>
+> * **Modell**: bruker overordnet samtales modell
+> * **Verktøy**: inkluderer Bash og MCP-verktøy; utelukker Edit, Write og NotebookEdit
+> * **Formål**: fildeteksjon, kodesøk, utforsking av kodebase
+>
+> Claude delegerer til Explore når den trenger å søke eller forstå en kodebase uten å gjøre endringer. Dette holder utforskingsresultater ut av hovedsamtalens kontekst.
+
+> [tab] Plan
+>
+> En planleggingsagent Claude kan bruke under plan-modus for å designe en implementering.
+>
+> * **Modell**: arver fra overordnet samtale
+> * **Verktøy**: inkluderer Bash og MCP-verktøy; utelukker Edit, Write og NotebookEdit
+> * **Formål**: utforming av implementeringsplaner
+
+> [tab] Generell hensikt
+>
+> En kapabel agent for komplekse, multi-trinns oppgaver som krever både utforsking og handling.
+>
+> * **Modell**: overordnet samtales modell som standard
+> * **Verktøy**: alle verktøy tilgjengelig for underagenter
+> * **Formål**: kompleks forskning, multi-trinns operasjoner, kodemodifikasjoner
+>
+> Claude delegerer til generell hensikt når oppgaven krever både utforsking og modifisering, kompleks resonnering for å tolke resultater, eller flere avhengige trinn.
+
+Innebygde underagenter registreres som standard i interaktive økter. Du kan begrense dem med en nektelsesregel eller miljøvariabel:
+
+* For å stoppe Claude fra å starte en spesifikk innebygd underagent, legg til en nektelsesregel i tillatelsene
+* For å fjerne bare de innebygde `Explore` og `Plan`-underagentene, sett `CLAUDE_CODE_DISABLE_EXPLORE_PLAN_AGENTS=1`
+* I ikke-interaktiv modus og Agent SDK, sett `CLAUDE_AGENT_SDK_DISABLE_BUILTIN_AGENTS=1` for å fjerne alle innebygde typer
+
+## Lynstart: lag din første underagent
+
+Underagenter er Markdown-filer med YAML-frontmatter. For å lage en, spør Claude om å skrive den for deg, eller skriv filen selv.
+
+**1. Spør Claude om å opprette underagenten**
+
+I Claude Code, beskriv underagenten du vil ha og hvor du vil lagre den:
+
+```text wrap theme={null}
+Create a personal code-improver subagent in ~/.claude/agents/ that scans
+files and suggests improvements for readability, performance, and best
+practices. It should explain each issue, show the current code, and
+provide an improved version. Make it read-only and have it use Sonnet.
 ```
 
-```markdown
+Claude skriver filen med et `name`, en `description`, en `tools`-liste, en `model`, og en systemprompt.
+
+**2. Gjennomgå filen**
+
+Åpne `~/.claude/agents/code-improver.md` og bekreft at frontmatteren samsvarer med det du ba om. Resultatet ser slik ut:
+
+```markdown theme={null}
+---
+name: code-improver
+description: Scans files and suggests improvements for readability, performance, and best practices. Use after writing or modifying code.
+tools: Read, Grep, Glob
+model: sonnet
+---
+
+You are a code improvement specialist. For each issue you find, explain
+the problem, show the current code, and provide an improved version.
+```
+
+Fordi filen lever i `~/.claude/agents/`, er underagenten tilgjengelig i alle prosjekter på maskinen din. For å begrense den til ett prosjekt i stedet, flytt den til det prosjektets `.claude/agents/`-katalog.
+
+**3. Prøv det**
+
+Spør Claude om å delegere til den nye underagenten:
+
+```text wrap theme={null}
+Use the code-improver agent to suggest improvements in this project
+```
+
+Claude delegerer til din nye underagent, som skanner kodebaser og returnerer forbedringsforslag.
+
+## Konfigurer underagenter
+
+En underagents filplassering bestemmer hvem den er tilgjengelig for, og dens frontmatter bestemmer hva den kan gjøre.
+
+### Velg underagentens omfang
+
+Lagre underagent-filer på forskjellige steder avhengig av omfang:
+
+| Plassering | Omfang | Hvordan lage |
+| :- | :- | :- |
+| `.claude/agents/` | Nåværende prosjekt | Spør Claude, eller lag filen manuelt |
+| `~/.claude/agents/` | Alle dine prosjekter | Spør Claude, eller lag filen manuelt |
+
+**Prosjekt-underagenter** (`.claude/agents/`) er ideelle for underagenter spesifikke til en kodebase. Sjekk dem inn i versjonskontroll slik at teamet ditt kan bruke og forbedre dem i fellesskap.
+
+**Bruker-underagenter** (`~/.claude/agents/`) er personlige underagenter tilgjengelige i alle dine prosjekter.
+
+### Skriv underagent-filer
+
+Underagent-filer bruker YAML-frontmatter for konfigurering, etterfulgt av systemprompen i Markdown:
+
+```markdown .claude/agents/code-reviewer.md theme={null}
 ---
 name: code-reviewer
-description: Reviews code for correctness and style before a commit.
-tools: Read, Grep
-model: haiku
+description: Reviews code for quality and best practices
+tools: Read, Glob, Grep
+model: sonnet
 ---
-You are a meticulous code reviewer. Point out bugs, unclear naming, and
-missed edge cases. Do not rewrite code yourself.
+
+You are a code reviewer. When invoked, analyze the code and provide
+specific, actionable feedback on quality, security, and best practices.
 ```
 
-En underagent er bare en markdown-fil: YAML-frontmatter (`name`, `description`,
-`tools`, `model`) etterfulgt av systempromptet som brødtekst.
+Frontmatteren definerer underagentens metadata og konfigurasjon. Brødteksten blir systemprompen som veileder underagentens oppførsel.
 
-## Hvor underagenter ligger
+### Frontmatter-referanse
 
-| Nivå | Sti |
-|---|---|
-| Prosjekt (delt med teamet) | `.claude/agents/` |
-| Personlig (alle dine prosjekter) | `~/.claude/agents/` |
+Konfigurer en underagent med YAML-frontmatter mellom `---`-markører på toppen av filen. Bare `name` og `description` er påkrevd.
 
-Claude leser hver underagents `description` for å avgjøre når en oppgave matcher den,
-så skriv en tydelig og spesifikk beskrivelse.
+| Felt | Påkrevd | Beskrivelse |
+| :- | :- | :- |
+| `name` | Ja | Unik identifikator som `code-reviewer` |
+| `description` | Ja | Når Claude skal delegere til denne underagenten |
+| `tools` | Nei | Verktøy underagenten kan bruke, som komma-separert streng som `Read, Grep, Bash`. Arver alle tilgjengelige verktøy hvis utelatt |
+| `disallowedTools` | Nei | Verktøy å nekte, fjernet fra arvet eller spesifisert liste |
+| `model` | Nei | Modell å bruke: `sonnet`, `opus`, `haiku`, `fable`, eller fullstendig modell-ID som `claude-opus-5-5`. Bruker overordnet samtales modell når utelatt |
+| `permissionMode` | Nei | Tillatelsesmodus: `default`, `acceptEdits`, `auto`, `dontAsk`, `plan`, eller `manual` |
+| `maxTurns` | Nei | Maksimalt antall agentiske turer før underagenten stopper |
+| `skills` | Nei | Skills å forhåndslaste inn i underagentens kontekst ved oppstart |
+| `mcpServers` | Nei | MCP-servere å legge til de underagenten arver |
+| `memory` | Nei | Persistent minneomfang: `user`, `project`, eller `local` |
+| `effort` | Nei | Anstregelses-nivå: `low`, `medium`, `high`, `xhigh`, eller `max` |
+| `color` | Nei | Visningsfarve: `red`, `blue`, `green`, `yellow`, `purple`, `orange`, `pink`, eller `cyan` |
 
-<Callout type="tip" title="Tips">
-  Hold `tools` kort og spesifikk for jobben. En code-reviewer som bare kan `Read` og
-  `Grep` kan ikke ved et uhell skrive om filen den skal kritisere — minste privilegium
-  gjelder underagenter også.
-</Callout>
+### Velg en modell
 
-<Callout type="note" title="Merk">
-  `model`-feltet godtar en forkortelse (`sonnet`, `haiku`, `opus`) eller `inherit` for å
-  bruke samme modell som driver hovedsamtalen. Velg en billigere modell som `haiku` for
-  høyvolum, lav-kompleksitet-sjekker.
-</Callout>
+Som standard kjører en underagent på samme modell som samtalen som starter den. Sett `model`-feltet for å velge:
 
-## Opprette en
+* **Modellalias**: `sonnet`, `opus`, `haiku`, eller `fable`
+* **Fullstendig modell-ID**: som `claude-opus-5-5` eller `claude-sonnet-5`
+* **`inherit`**: overordnet samtales modell
 
+For å kjøre hver underagent på en modell, sett både `CLAUDE_CODE_SUBAGENT_MODEL` og `CLAUDE_CODE_SUBAGENT_MODEL_FORCE=1` i miljøet.
+
+### Kontroller underagent-kapasiteter
+
+Du kan kontrollere hva underagenter kan gjøre gjennom verktøytilgang og tillatelses-modus.
+
+#### Tilgjengelige verktøy
+
+Underagenter arver de innebygde verktøyene som er tilgjengelig i hovedsamtalen, med noen begrensninger. De kan ikke bruke:
+
+* `Agent` (ved dybdegrensen)
+* `AskUserQuestion`
+* `CodeHost`
+* `EndConversation`
+* `EnterPlanMode`
+* `ExitPlanMode` (med mindre i plan-modus)
+* `ScheduleWakeup`
+
+Bakgrunnsunderagenter har ytterligere verktøybegrensninger.
+
+#### Begrenset hvilke verktøy en underagent kan bruke
+
+For å begrense en underagents verktøy, bruk `tools`- eller `disallowedTools`-feltet:
+
+```yaml theme={null}
+---
+name: safe-researcher
+description: Research agent with restricted capabilities
+tools: Read, Grep, Glob, Bash
+---
 ```
-/agents
+
+Dette eksemplet bruker `disallowedTools` for å arve alle verktøy unntatt Write og Edit:
+
+```yaml theme={null}
+---
+name: no-writes
+description: Inherits the available tools except file writes
+disallowedTools: Write, Edit
+---
 ```
 
-I nyere versjoner åpner ikke dette lenger en interaktiv veiviser — spør i stedet
-Claude om å opprette underagenten for deg, eller lag markdown-filen i
-`.claude/agents/` manuelt.
+#### Tillatelses-modus
 
-## Oppsummering
+Sett `permissionMode` for å velge tillatelses-modus en underagent kjører i. Hvis utelatt, arver underagenten hovedsamtalens tillatelses-modus.
 
-- En underagent er en markdown-fil med frontmatter — ingen spesielt verktøy trengs.
-- `description` er det Claude matcher mot, ikke filnavnet.
-- Å begrense `tools` til det jobben trenger er den viktigste sikkerhetsspaken du har.
-- Den kjører i sitt eget kontekstvindu og returnerer bare et sammendrag, slik at
-  hovedsamtalen din holdes ryddig.
+| Modus | Oppførsel |
+| :- | :- |
+| `default` | Manuell modus: spør om tillatelse |
+| `acceptEdits` | Auto-aksepter filredigeringer og vanlige filsystemkommandoer |
+| `auto` | Auto-modus: en bakgrunnsklassifiserer gjennomgår kommandoer |
+| `dontAsk` | Auto-nektelse av anrop som ville spurt |
+| `plan` | Plan-modus |
 
-## Relaterte skills
+### Aktiver persistent minne
 
-En underagent starter en egen Claude med egen kontekst; en skill lærer den *samme* Claude en ny ferdighet — ofte det lettere valget når du ikke trenger isolasjon. Se [Skills og SKILL.md](/no/learn/skills/) og [skills-katalogen](/no/skills/).
+`memory`-feltet gir underagenten en persistent katalog som overlever på tvers av samtaler:
 
-## Nytt i v2.1.204
+```yaml theme={null}
+---
+name: code-reviewer
+description: Reviews code for quality and best practices
+memory: user
+---
 
-**Hva er nytt (2.1.204):** I hodeløse (headless) økter strømmer nå hook-hendelser (inkludert `SessionStart`-hooks) riktig i stedet for å stoppe opp — dette retter en feil der eksterne arbeidsprosesser (remote workers) kunne bli avsluttet som inaktive midt i en hook, noe som kunne avbryte oppstart av underagenter i bakgrunns-/hodeløse arbeidsflyter.
+You are a code reviewer. As you review code, update your agent memory with
+the review preferences and corrections you're given.
+```
 
-## Nytt i v2.1.206
+Velg et omfang basert på hvor bredt minnet skal gjelde:
 
-Underagenter oppgraderes nå til en ny versjon i bakgrunnen umiddelbart etter en Claude Code-oppdatering, i stedet for å betale kostnaden ved en treg utdatert-økt-oppgradering når du kobler til dem. I tillegg er visningen av agenter blitt forbedret: statuskolonnen bruker nå hele terminalbredden i stedet for å kutte av ved 64 tegn, økter viser nå et fargekodet statusord og en klassifiseringsskrevet overskrift i stedet for rå verktøykalltest, og rader som redigerer, slår sammen, kommenterer eller pusher til en eksisterende PR, linker den nå direkte i sesjonslisten. Flere kritiske feil har blitt fikset, inkludert underagenter som blir permanent uresponsive når demonens økt-token ble foreldet (de kommer seg nå automatisk), og økter som blir stuck med "Trenger input" i agentlisten etter at spørsmålet allerede var besvart.
+| Omfang | Plassering | Bruk når |
+| :- | :- | :- |
+| `user` | `~/.claude/agent-memory/<name>/` | underagenten skal huske på tvers av alle prosjekter |
+| `project` | `.claude/agent-memory/<name>/` | kunnskapen er prosjekt-spesifikk og delbar |
+| `local` | `.claude/agent-memory-local/<name>/` | kunnskapen er prosjekt-spesifikk men skal ikke sjekkes inn |
 
-## Nytt i v2.1.212
+## Hva er nytt
 
-**Grenser for underagent-spawning**: En per-økt grense (standard 200) forhindrer nå runaway-delegeringssløyfer. Overstyring med `CLAUDE_CODE_MAX_SUBAGENTS_PER_SESSION`. Bruk `/clear` til å tilbakestille budsjettet. **Avskrevet**: Task-verktøyets `mode`-parameter ignoreres nå; underagenter arver tillatelsesmodus fra overordnet økt som standard.
+### Nytt i v2.1.204
 
-## Nytt i v2.1.216
+I hodeløse økter strømmer nå hook-hendelser (inkludert `SessionStart`-hooks) riktig i stedet for å stoppe opp — dette retter en feil der eksterne arbeidsprosesser kunne bli avsluttet som inaktive midt i en hook, noe som kunne avbryte oppstart av underagenter i bakgrunns-/hodeløse arbeidsflyter.
 
-Claude Code 2.1.216 fikser en kapløpstilstand der bakgrunds-underagenter kunne bli annullert hvis en høyprioritetsmeldelse ankom under oppstartvinduet. Worktree-isolerte underagenter blir nå hindret fra å omdirigere git-operasjoner til den delte checkoutten via git-flagg eller miljøvariabler.
+### Nytt i v2.1.206
 
-## Nytt i v2.1.217
+Bakgrunnsagenter oppgraderes nå til en ny versjon i bakgrunnen umiddelbart etter en Claude Code-oppdatering. Agentvisningen er forbedret med bedre statusvisning og sesjonslinking.
 
-Underagent-spawning kontrolleres nå av to nye begrensninger: en spawning-grense per økt (standard 20, konfigurerbar via `CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS`) begrenser samtidige underagenter for å forhindre ubegrenset utvidelse, og nestede underagent-spawning er deaktivert som standard (aktiver med `CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH`). Flagget `--max-budget-usd` stopper nå korrekt bakgrunnsunderagenter — når grensen nås, blir nye spawns nektet og kjørende agenter blir stoppet.
+### Nytt i v2.1.212
 
-## Nytt i v2.1.218
+En per-økt grense (standard 200) forhindrer nå runaway-delegeringssløyfer. Overstyring med `CLAUDE_CODE_MAX_SUBAGENTS_PER_SESSION`.
 
-Underagent-spawning er nå begrenset til 20 samtidige agenter per økt (overstyring med `CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS`) for å forhindre ubegrensede delegeringssløyfer. Som standard kan underagenter ikke lenger spawne nestede underagenter; aktiver dypere nestling med `CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH`. Skills med `context: fork` kjører nå i bakgrunnen som standard—velg bort per skill med `background: false`.
+### Nytt i v2.1.216
 
-## Nytt i v2.1.220
+Fikset en kapløpstilstand der bakgrunns-underagenter kunne bli annullert hvis en høyprioritetsmeldelse ankom under oppstartvinduet. Worktree-isolerte underagenter er nå hindret fra å omdirigere git-operasjoner.
 
-**Nyheter i 2.1.220:** Underagenter kan nå spawne nestede underagenter inntil dybde 3 som standard (tidligere dybde 1). Dette muliggjør mer komplekse delegeringsarbeidsflyter. Du kan deaktivere nesteding ved å angi `CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH=1`. I tillegg kan spawning-grensen (standard 20 samtidige underagenter per økt) tilpasses via miljøvariabelen `CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS` for å forhindre ubegrenset delegering.
+### Nytt i v2.1.217
 
-## Nytt i v2.1.222
+Underagent-spawning kontrolleres nå av to begrensninger: en spawning-grense per økt (standard 20) via `CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS`, og nestede underagent-spawning er deaktivert som standard (aktiver med `CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH`).
 
-**Nesting av underagenter (2.1.219–2.1.222)**: Underagenter kan spawne nestede underagenter opp til dybde 3 som standard (konfigurer via `CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH`). Org-begrenset `model:`-aliaser nedtrinnes nå til den nyeste org-tillatt modellen i familien i stedet for å falle tilbake til den overordnet modellen. Worktree-isolasjon gjelder nå for filredigeringer og Bash i alle øktstyper, og forhindrer destruktive git-kommandoer mot hovedutsjekken.
+### Nytt i v2.1.220
 
-## Nytt i v2.1.226
+Underagenter kan nå spawne nestede underagenter opp til dybde 3 som standard (tidligere dybde 1). Konfigurer via `CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH`.
 
-**Tillitsmeldinger for arbeidsområde:** Underagenter viser nå en tillitsmeldinger for upålitelige mapper, som samsvarer med oppførselen til hovedagenten. **Kryssøkt-meldinger:** Bruk `ListAgents` til å oppdage Claude Code-økter på macOS og Linux, slik at underagenter kan sende meldinger til hverandre på tvers av maskiner ved hjelp av `SendMessage` (nytt i v2.1.224).
+### Nytt i v2.1.226
 
-## Nytt i v2.1.228
+Underagenter viser nå en tillitsmeldinger for upålitelige mapper. Kryssøkt-meldinger muliggjør at underagenter kan sende meldinger til hverandre på tvers av maskiner ved hjelp av `ListAgents` og `SendMessage`.
 
-**Meldinger på tvers av økter (2.1.224+):** Underagenter kan nå sende meldinger til hverandre ved å bruke `SendMessage` og oppdage tilgjengelige økter med `ListAgents` på macOS og Linux. Mottakere du allerede har bekreftet blir aldri byttet ut med økter med samme navn når listen ikke kan sjekkes, og økter med omgåtte tillatelser holder innkommende meldinger for godkjenning via nye innstillinger `crossSessionInbound` og `dialogExpiry`.
+### Nytt i v2.1.232
 
-## Nytt i v2.1.232
+Underagent-forgrening er nå aktivert som standard. Når du oppretter en `subagent_type: "fork"`-underagent, arver den automatisk hele samtalemeldingshistorikken og ledetekst-cachen.
 
-**Underagent-forgrening (v2.1.232):** Underagent-forgrening er nå aktivert som standard. Når du oppretter en `subagent_type: "fork"`-underagent, arver den automatisk hele samtalemeldingshistorikken og ledetekst-cachen, noe som gjør det enklere å spawne spesialiserte agenter som forstår kontekst. Ikke-lagdeltagere-agenter som spawnes i interaktive økter kjører nå i bakgrunnen som standard, noe som holder terminalen responsiv.
+### Nytt i v2.1.263
 
-## Nytt i v2.1.233
-
-Nytt i 2.1.232: Underagent-forgrening er nå aktivert som standard—en `subagent_type: "fork"` underagent arver hele samtalen og ledetekst-bufferen, og agentspawning for ikke-lagmedlemmer i interaktive økter kjører nå i bakgrunnen som standard.
-
-## Nytt i v2.1.263
-
-Versjon 2.1.261 legger til flagget `--append-subagent-system-prompt-file` for å lese underagent-systemledeteksten fra en fil, noe som tillater ledetekster som er for store til å sendes på kommandolinjen.
+Versjon 2.1.261 legger til flagget `--append-subagent-system-prompt-file` for å lese underagent-systemledeteksten fra en fil.

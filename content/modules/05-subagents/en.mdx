@@ -6,123 +6,279 @@ import Callout from "../../../src/components/Callout.astro";
 
 # Subagents
 
-Subagents are specialized assistants that run a side task in their own context
-window — with a custom system prompt, limited tool access, and independent
-permissions — then return only a summary to your main conversation. Use one when a
-task would otherwise flood your session with search results or logs you won't need
-again.
+Subagents are specialized AI assistants that handle specific types of tasks. Use one when a side task would flood your main conversation with search results, logs, or file contents you won't reference again: the subagent does that work in its own context and returns only the summary.
 
-## Anatomy of a subagent
+Each subagent runs in its own context window with a custom system prompt, specific tool access, and your [permission rules](/en/permissions/). It also sends its own requests, which count toward the same [usage limits](/en/costs/#plan-usage-breakdown) as your main conversation.
 
-```bash
-cat .claude/agents/code-reviewer.md
+> [!NOTE]
+> Subagents work within a single session. To run many independent sessions in parallel and monitor them from one place, see [background agents](/en/agent-view/). For separate sessions that pass messages to each other, see [cross-session messaging](/en/cross-session-messaging/). For a coordinated team of sessions Claude spawns and supervises, see [agent teams](/en/agent-teams/).
+
+Subagents help you:
+
+* **Preserve context** by keeping exploration and implementation out of your main conversation
+* **Enforce constraints** by limiting which tools a subagent can use
+* **Reuse configurations** across projects with user-level subagents
+* **Specialize behavior** with focused system prompts for specific domains
+* **Control costs** by routing tasks to faster, lower-cost models like Haiku
+
+Claude uses each subagent's description to decide when to delegate tasks. When you create a subagent, write a clear description so Claude knows when to use it.
+
+## Built-in subagents
+
+Claude Code includes built-in subagents that Claude automatically uses when appropriate. Each inherits the parent conversation's permission rules; most run with a restricted tool set.
+
+> [tab] Explore
+>
+> A fast agent optimized for searching and analyzing codebases.
+>
+> * **Model**: uses the parent conversation's model
+> * **Tools**: includes Bash and MCP tools; excludes Edit, Write, and NotebookEdit
+> * **Purpose**: file discovery, code search, codebase exploration
+>
+> Claude delegates to Explore when it needs to search or understand a codebase without making changes. This keeps exploration results out of your main conversation context.
+
+> [tab] Plan
+>
+> A planning agent Claude can use during plan mode to design an implementation.
+>
+> * **Model**: inherits from the parent conversation
+> * **Tools**: includes Bash and MCP tools; excludes Edit, Write, and NotebookEdit
+> * **Purpose**: designing implementation plans
+
+> [tab] General-purpose
+>
+> A capable agent for complex, multi-step tasks that require both exploration and action.
+>
+> * **Model**: the parent conversation's model by default
+> * **Tools**: every tool available to subagents
+> * **Purpose**: complex research, multi-step operations, code modifications
+>
+> Claude delegates to general-purpose when the task requires both exploration and modification, complex reasoning to interpret results, or multiple dependent steps.
+
+Built-in subagents are registered by default in interactive sessions. You can restrict them with a deny rule or environment variable:
+
+* To stop Claude from starting a specific built-in subagent, add a deny rule in your permissions
+* To remove only the built-in `Explore` and `Plan` subagents, set `CLAUDE_CODE_DISABLE_EXPLORE_PLAN_AGENTS=1`
+* In non-interactive mode and the Agent SDK, set `CLAUDE_AGENT_SDK_DISABLE_BUILTIN_AGENTS=1` to remove all built-in types
+
+## Quickstart: create your first subagent
+
+Subagents are Markdown files with YAML frontmatter. To create one, ask Claude to write it for you, or write the file yourself.
+
+**1. Ask Claude to create the subagent**
+
+In Claude Code, describe the subagent you want and where to save it:
+
+```text wrap theme={null}
+Create a personal code-improver subagent in ~/.claude/agents/ that scans
+files and suggests improvements for readability, performance, and best
+practices. It should explain each issue, show the current code, and
+provide an improved version. Make it read-only and have it use Sonnet.
 ```
 
-```markdown
+Claude writes the file with a `name`, a `description`, a `tools` list, a `model`, and a system prompt.
+
+**2. Review the file**
+
+Open `~/.claude/agents/code-improver.md` and confirm the frontmatter matches what you asked for. The result looks like this:
+
+```markdown theme={null}
+---
+name: code-improver
+description: Scans files and suggests improvements for readability, performance, and best practices. Use after writing or modifying code.
+tools: Read, Grep, Glob
+model: sonnet
+---
+
+You are a code improvement specialist. For each issue you find, explain
+the problem, show the current code, and provide an improved version.
+```
+
+Because the file lives in `~/.claude/agents/`, the subagent is available in every project on your machine. To scope it to one project instead, move it to that project's `.claude/agents/` directory.
+
+**3. Try it out**
+
+Ask Claude to delegate to the new subagent:
+
+```text wrap theme={null}
+Use the code-improver agent to suggest improvements in this project
+```
+
+Claude delegates to your new subagent, which scans the codebase and returns improvement suggestions.
+
+## Configure subagents
+
+A subagent's file location determines who it's available to, and its frontmatter determines what it can do.
+
+### Choose the subagent scope
+
+Store subagent files in different locations depending on scope:
+
+| Location | Scope | How to create |
+| :- | :- | :- |
+| `.claude/agents/` | Current project | Ask Claude, or create the file manually |
+| `~/.claude/agents/` | All your projects | Ask Claude, or create the file manually |
+
+**Project subagents** (`.claude/agents/`) are ideal for subagents specific to a codebase. Check them into version control so your team can use and improve them collaboratively.
+
+**User subagents** (`~/.claude/agents/`) are personal subagents available in all your projects.
+
+### Write subagent files
+
+Subagent files use YAML frontmatter for configuration, followed by the system prompt in Markdown:
+
+```markdown .claude/agents/code-reviewer.md theme={null}
 ---
 name: code-reviewer
-description: Reviews code for correctness and style before a commit.
-tools: Read, Grep
-model: haiku
+description: Reviews code for quality and best practices
+tools: Read, Glob, Grep
+model: sonnet
 ---
-You are a meticulous code reviewer. Point out bugs, unclear naming, and
-missed edge cases. Do not rewrite code yourself.
+
+You are a code reviewer. When invoked, analyze the code and provide
+specific, actionable feedback on quality, security, and best practices.
 ```
 
-A subagent is just a markdown file: YAML frontmatter (`name`, `description`, `tools`,
-`model`) followed by its system prompt as the body.
+The frontmatter defines the subagent's metadata and configuration. The body becomes the system prompt that guides the subagent's behavior.
 
-## Where subagents live
+### Frontmatter reference
 
-| Scope | Path |
-|---|---|
-| Project (shared with your team) | `.claude/agents/` |
-| Personal (all your projects) | `~/.claude/agents/` |
+Configure a subagent with YAML frontmatter between `---` markers at the top of its file. Only `name` and `description` are required.
 
-Claude reads each subagent's `description` to decide when a task matches it, so write
-a clear, specific description.
+| Field | Required | Description |
+| :- | :- | :- |
+| `name` | Yes | Unique identifier such as `code-reviewer` |
+| `description` | Yes | When Claude should delegate to this subagent |
+| `tools` | No | Tools the subagent can use, as a comma-separated string such as `Read, Grep, Bash`. Inherits all available tools if omitted |
+| `disallowedTools` | No | Tools to deny, removed from inherited or specified list |
+| `model` | No | Model to use: `sonnet`, `opus`, `haiku`, `fable`, or a full model ID such as `claude-opus-5-5`. When omitted, uses the parent conversation's model |
+| `permissionMode` | No | Permission mode: `default`, `acceptEdits`, `auto`, `dontAsk`, `plan`, or `manual` |
+| `maxTurns` | No | Maximum number of agentic turns before the subagent stops |
+| `skills` | No | Skills to preload into the subagent's context at startup |
+| `mcpServers` | No | MCP servers to add to those the subagent inherits |
+| `memory` | No | Persistent memory scope: `user`, `project`, or `local` |
+| `effort` | No | Effort level: `low`, `medium`, `high`, `xhigh`, or `max` |
+| `color` | No | Display color: `red`, `blue`, `green`, `yellow`, `purple`, `orange`, `pink`, or `cyan` |
 
-<Callout type="tip" title="Tip">
-  Keep `tools` short and specific to the job. A code-reviewer that can only `Read` and
-  `Grep` can't accidentally rewrite the file it's supposed to be critiquing — least
-  privilege applies to subagents too.
-</Callout>
+### Choose a model
 
-<Callout type="note" title="Note">
-  The `model` field accepts a shorthand (`sonnet`, `haiku`, `opus`) or `inherit` to use
-  whatever model is driving the main conversation. Pick a cheaper model like `haiku`
-  for high-volume, low-complexity checks.
-</Callout>
+By default, a subagent runs on the same model as the conversation that starts it. Set the `model` field to choose:
 
-## Creating one
+* **Model alias**: `sonnet`, `opus`, `haiku`, or `fable`
+* **Full model ID**: such as `claude-opus-5-5` or `claude-sonnet-5`
+* **`inherit`**: the main conversation's model
 
+To run every subagent on one model, set both `CLAUDE_CODE_SUBAGENT_MODEL` and `CLAUDE_CODE_SUBAGENT_MODEL_FORCE=1` in your environment.
+
+### Control subagent capabilities
+
+You can control what subagents can do through tool access and permission modes.
+
+#### Available tools
+
+Subagents inherit the built-in tools available in the main conversation, with some restrictions. They cannot use:
+
+* `Agent` (at the depth limit)
+* `AskUserQuestion`
+* `CodeHost`
+* `EndConversation`
+* `EnterPlanMode`
+* `ExitPlanMode` (unless in plan mode)
+* `ScheduleWakeup`
+
+Background subagents have additional tool restrictions.
+
+#### Restrict which tools a subagent can use
+
+To restrict a subagent's tools, use the `tools` or `disallowedTools` field:
+
+```yaml theme={null}
+---
+name: safe-researcher
+description: Research agent with restricted capabilities
+tools: Read, Grep, Glob, Bash
+---
 ```
-/agents
+
+This example uses `disallowedTools` to inherit all tools except Write and Edit:
+
+```yaml theme={null}
+---
+name: no-writes
+description: Inherits the available tools except file writes
+disallowedTools: Write, Edit
+---
 ```
 
-In recent versions this no longer opens an interactive wizard — instead, ask Claude to
-create the subagent for you, or create the markdown file in `.claude/agents/` by hand.
+#### Permission modes
 
-## Key takeaways
+Set `permissionMode` to choose the permission mode a subagent runs in. If left unset, the subagent inherits the main conversation's permission mode.
 
-- A subagent is a markdown file with frontmatter — no special tooling to create one.
-- Its `description` is what Claude matches against, not its file name.
-- Limiting `tools` to what the job needs is the single biggest safety lever you have.
-- It runs in its own context window and hands back only a summary, keeping your main
-  conversation uncluttered.
+| Mode | Behavior |
+| :- | :- |
+| `default` | Manual mode: prompts for permission |
+| `acceptEdits` | Auto-accept file edits and common filesystem commands |
+| `auto` | Auto mode: a background classifier reviews commands |
+| `dontAsk` | Auto-denies calls that would prompt |
+| `plan` | Plan mode |
 
-## Related skills
+### Enable persistent memory
 
-A subagent spawns a separate Claude with its own context; a skill teaches the *same* Claude a new capability — often the lighter option when you don't need isolation. See [Skills & SKILL.md](/en/learn/skills/) and the [skills catalog](/en/skills/).
+The `memory` field gives the subagent a persistent directory that survives across conversations:
 
-## What's new in v2.1.204
+```yaml theme={null}
+---
+name: code-reviewer
+description: Reviews code for quality and best practices
+memory: user
+---
 
-**What's new (2.1.204):** In headless sessions, hook events (including `SessionStart` hooks) now stream correctly instead of stalling — this fixes an issue where remote workers could be idle-reaped in the middle of a hook running, which could interrupt subagent startup in background/headless workflows.
+You are a code reviewer. As you review code, update your agent memory with
+the review preferences and corrections you're given.
+```
 
-## What's new in v2.1.206
+Choose a scope based on how broadly the memory should apply:
 
-Background agents now upgrade to a new version in the background immediately after a Claude Code update, rather than paying a slow stale-session upgrade cost when you attach to them. Additionally, the agents view has been improved: the status column now uses the full terminal width instead of truncating at 64 characters, sessions now display a colored state word and a classifier-written headline instead of raw tool call text, and rows that edit, merge, comment on, or push to an existing PR now link it directly in the session list. Several critical bugs have been fixed, including background agents becoming permanently unresponsive when the daemon's økt token went stale (they now recover automatically), and sessions becoming stuck showing "Needs input" in the agent list after the question was already answered.
+| Scope | Location | Use when |
+| :- | :- | :- |
+| `user` | `~/.claude/agent-memory/<name>/` | the subagent should remember across all projects |
+| `project` | `.claude/agent-memory/<name>/` | the knowledge is project-specific and shareable |
+| `local` | `.claude/agent-memory-local/<name>/` | the knowledge is project-specific but shouldn't be checked in |
 
-## What's new in v2.1.212
+## What's new
 
-**Subagent spawn limits**: A per-session cap (default 200) now prevents runaway delegation loops. Override with `CLAUDE_CODE_MAX_SUBAGENTS_PER_SESSION`. Use `/clear` to reset the budget. **Deprecation**: The Task tool's `mode` parameter is now ignored; subagents inherit the parent session's permission mode by default.
+### What's new in v2.1.204
 
-## What's new in v2.1.216
+In headless sessions, hook events (including `SessionStart` hooks) now stream correctly instead of stalling — this fixes an issue where remote workers could be idle-reaped in the middle of a hook running, which could interrupt subagent startup in background/headless workflows.
 
-Claude Code 2.1.216 fixes a race condition where background subagents could be cancelled if a high-priority message arrived during their startup window. Worktree-isolated subagents are now prevented from redirecting git operations into the shared checkout via git flags or environment variables.
+### What's new in v2.1.206
 
-## What's new in v2.1.217
+Background agents now upgrade to a new version in the background immediately after a Claude Code update. The agents view has been improved with better status display and session linking.
 
-Subagent spawning is now controlled by two new constraints: a per-session spawn cap (default 20, configurable via `CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS`) limits concurrent subagents to prevent unbounded fan-out, and nested subagent spawning is disabled by default (enable with `CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH`). The `--max-budget-usd` flag now correctly stops background subagents — once the cap is reached, new spawns are denied and running agents are halted.
+### What's new in v2.1.212
 
-## What's new in v2.1.218
+A per-session cap (default 200) now prevents runaway delegation loops. Override with `CLAUDE_CODE_MAX_SUBAGENTS_PER_SESSION`.
 
-Subagent spawning is now capped at 20 concurrent agents per session (override with `CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS`) to prevent unbounded delegation loops. By default, subagents can no longer spawn nested subagents; enable deeper nesting with `CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH`. Skills with `context: fork` now run in the background by default—opt out per skill with `background: false`.
+### What's new in v2.1.216
 
-## What's new in v2.1.220
+Fixed a race condition where background subagents could be cancelled if a high-priority message arrived during their startup window. Worktree-isolated subagents are now prevented from redirecting git operations.
 
-**What's new in 2.1.220:** Subagents can now spawn nested subagents up to depth 3 by default (previously depth 1). This enables more complex delegation workflows. You can disable nesting by setting `CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH=1`. Additionally, the spawn cap (default 20 concurrent subagents per session) can be customized via the `CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS` environment variable to prevent unbounded delegation.
+### What's new in v2.1.217
 
-## What's new in v2.1.222
+Subagent spawning is now controlled by two constraints: a per-session spawn cap (default 20) via `CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS`, and nested subagent spawning is disabled by default (enable with `CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH`).
 
-**Nested subagent depth (2.1.219–2.1.222)**: Subagents can spawn nested subagents up to depth 3 by default (configure via `CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH`). Org-restricted `model:` aliases now step down to the newest org-allowed model in the family instead of dropping to the parent model. Worktree isolation now applies to file edits and Bash in every session type, preventing destructive git commands against the main checkout.
+### What's new in v2.1.220
 
-## What's new in v2.1.226
+Subagents can now spawn nested subagents up to depth 3 by default (previously depth 1). Configure via `CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH`.
 
-**Workspace trust prompt:** Subagents now display a workspace trust prompt for untrusted directories, matching the behavior of the main `claude` agent. **Cross-session messaging:** Use `ListAgents` to discover Claude Code sessions on macOS and Linux, enabling subagents to message each other across machines with `SendMessage` (new in v2.1.224).
+### What's new in v2.1.226
 
-## What's new in v2.1.228
+Subagents now display a workspace trust prompt for untrusted directories. Cross-session messaging enables subagents to message each other across machines using `ListAgents` and `SendMessage`.
 
-**Cross-session messaging (2.1.224+):** Subagents can now message each other using `SendMessage` and discover available sessions with `ListAgents` on macOS and Linux. Recipients you've already confirmed are never swapped for same-named sessions when the list can't be checked, and permissions-bypassed sessions hold inbound messages for your approval via new `crossSessionInbound` and `dialogExpiry` settings.
+### What's new in v2.1.232
 
-## What's new in v2.1.232
+Subagent forking is now enabled by default. When you create a `subagent_type: "fork"` subagent, it automatically inherits the full conversation history and prompt cache.
 
-**Subagent forking (v2.1.232):** Subagent forking is now enabled by default. When you create a `subagent_type: "fork"` subagent, it automatically inherits the full conversation history and prompt cache, making it easier to spawn specialized agents that understand context. Non-teammate agents spawned in interactive sessions now run in the background by default, keeping your terminal responsive.
+### What's new in v2.1.263
 
-## What's new in v2.1.233
-
-New in 2.1.232: Subagent forking is now on by default—a `subagent_type: "fork"` subagent inherits the full conversation and prompt cache, and non-teammate agent spawns in interactive sessions now run in the background by default.
-
-## What's new in v2.1.263
-
-Version 2.1.261 adds `--append-subagent-system-prompt-file` flag to read the subagent system prompt from a file, allowing prompts too large to pass on the command line.
+Version 2.1.261 adds the `--append-subagent-system-prompt-file` flag to read the subagent system prompt from a file.

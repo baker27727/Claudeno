@@ -29,6 +29,15 @@ Stdio servers run as a process on your own machine — good for tools that need 
 system access or a custom script. Everything after `--` is passed to that process
 untouched, separate from Claude's own flags like `--transport` or `--env`.
 
+## Add a WebSocket server
+
+```bash
+claude mcp add-json socket-server \
+  '{"type":"ws","url":"wss://mcp.example.com/socket","headers":{"Authorization":"Bearer YOUR_TOKEN"}}'
+```
+
+WebSocket servers hold a persistent bidirectional connection. Use HTTP instead if you need OAuth, the `claude mcp add --transport` flag, or MCP events.
+
 ## Choosing a transport
 
 | Transport | Runs where | Typical use |
@@ -53,15 +62,82 @@ gets, and `user` makes it available across every project you work in.
   or `user` scope for anything credential-sensitive.
 </Callout>
 
+## Authentication
+
+Some MCP servers require authentication. Claude Code can authenticate with OAuth, bearer tokens, or custom headers:
+
+```bash
+# Bearer token
+claude mcp add --transport http secure-api https://api.example.com/mcp \
+  --header "Authorization: Bearer your-token"
+
+# API key
+claude mcp add --transport http api --header "X-API-Key: your-key" https://api.example.com
+```
+
+For OAuth servers, Claude Code handles the sign-in flow. Sign in from the command line with:
+
+```bash
+claude mcp login <name>
+```
+
 ## Managing connections
 
 ```
 /mcp
 ```
 
-`/mcp` opens the interactive list of your MCP server connections. Pass
-`reconnect <server>` to reconnect one that dropped, or `enable`/`disable` with a
-server name (or `all`) to change connection state without opening the dialog.
+`/mcp` opens the interactive list of your MCP server connections. You can:
+- See the health status of each server
+- Reconnect a server that dropped
+- Enable or disable a server without removing it
+- View tool counts and connection details
+
+Use the command line to manage servers:
+
+```bash
+# List all servers
+claude mcp list
+
+# Get details for a specific server
+claude mcp get notion
+
+# Remove a server
+claude mcp remove notion
+
+# Reconnect all failed servers
+/mcp reconnect all
+```
+
+## MCP events and subscriptions
+
+If a connected server offers MCP events (such as finished builds or monitoring alerts), Claude can subscribe to one and start working when it arrives.
+
+To enable MCP events in your terminal session:
+
+```bash
+CLAUDE_CODE_EXPERIMENTAL_MCP_EVENTS=1 claude
+```
+
+MCP events require Claude Code v2.1.345 or later and a Pro, Max, or Ultra plan.
+
+## Background tasks from MCP servers
+
+Long-running MCP tool calls (such as report exports or builds) may run as background tasks on the server. After Claude Code accepts the job, Claude keeps working. You can:
+
+```bash
+# View running tasks
+/tasks
+
+# Stop a specific task
+# (select it in /tasks and press x)
+```
+
+By default, tool calls become background tasks after 2 minutes. Change this with:
+
+```bash
+CLAUDE_CODE_MCP_AUTO_BACKGROUND_MS=5000 claude
+```
 
 ## Key takeaways
 
@@ -71,7 +147,8 @@ server name (or `all`) to change connection state without opening the dialog.
 - `--scope` decides whether a connection is private (`local`), shared with your team
   (`project`), or available everywhere you work (`user`) — pick deliberately for
   anything with credentials.
-- `/mcp` manages connections without leaving your session.
+- `/mcp` manages connections and shows server status without leaving your session.
+- Long tool calls can run as background tasks on remote servers.
 
 ## Related skills
 

@@ -30,6 +30,15 @@ Stdio-tjenere kjører som en prosess på din egen maskin — bra for verktøy so
 direkte systemtilgang eller et tilpasset skript. Alt etter `--` sendes uendret til
 den prosessen, atskilt fra Claudes egne flagg som `--transport` eller `--env`.
 
+## Legg til en WebSocket-tjener
+
+```bash
+claude mcp add-json socket-server \
+  '{"type":"ws","url":"wss://mcp.example.com/socket","headers":{"Authorization":"Bearer YOUR_TOKEN"}}'
+```
+
+WebSocket-tjenere opprettholder en vedvarende toveis tilkobling. Bruk HTTP i stedet hvis du trenger OAuth, flagget `claude mcp add --transport`, eller MCP-hendelser.
+
 ## Valg av transport
 
 | Transport | Kjører hvor | Typisk bruk |
@@ -55,15 +64,82 @@ jobber i.
   `local`- eller `user`-nivå for alt som er sensitivt med tanke på legitimasjon.
 </Callout>
 
+## Godkjenning
+
+Noen MCP-tjenere krever godkjenning. Claude Code kan godkjenne seg med OAuth, bærer-tokens eller tilpassede hodinger:
+
+```bash
+# Bærer-token
+claude mcp add --transport http secure-api https://api.example.com/mcp \
+  --header "Authorization: Bearer your-token"
+
+# API-nøkkel
+claude mcp add --transport http api --header "X-API-Key: your-key" https://api.example.com
+```
+
+For OAuth-tjenere håndterer Claude Code påloggingsflyten. Logg inn fra kommandolinjen med:
+
+```bash
+claude mcp login <name>
+```
+
 ## Administrere tilkoblinger
 
 ```
 /mcp
 ```
 
-`/mcp` åpner den interaktive listen over MCP-tjenertilkoblingene dine. Send
-`reconnect <server>` for å koble til på nytt en som falt fra, eller `enable`/`disable`
-med et tjenernavn (eller `all`) for å endre tilkoblingsstatus uten å åpne dialogen.
+`/mcp` åpner den interaktive listen over MCP-tjenertilkoblingene dine. Du kan:
+- Se helsestatus for hver tjener
+- Koble til på nytt en tjener som falt fra
+- Aktivere eller deaktivere en tjener uten å fjerne den
+- Vise verktøytellinger og tilkoblingsdetaljer
+
+Bruk kommandolinjen til å administrere tjenere:
+
+```bash
+# List all servers
+claude mcp list
+
+# Get details for a specific server
+claude mcp get notion
+
+# Remove a server
+claude mcp remove notion
+
+# Reconnect all failed servers
+/mcp reconnect all
+```
+
+## MCP-hendelser og abonnementer
+
+Hvis en tilkoblet tjener tilbyr MCP-hendelser (for eksempel fullførte bygninger eller overvåkingsvarsler), kan Claude abonnere på en og begynne å arbeide når den ankommer.
+
+For å aktivere MCP-hendelser i terminaløkten din:
+
+```bash
+CLAUDE_CODE_EXPERIMENTAL_MCP_EVENTS=1 claude
+```
+
+MCP-hendelser krever Claude Code v2.1.345 eller senere og en Pro-, Max- eller Ultra-plan.
+
+## Bakgrunnsoppgaver fra MCP-tjenere
+
+Langvarige MCP-verktøykall (for eksempel rapporteksporter eller bygninger) kan kjøre som bakgrunnsoppgaver på serveren. Etter at Claude Code godtar jobben, fortsetter Claude å arbeide. Du kan:
+
+```bash
+# View running tasks
+/tasks
+
+# Stop a specific task
+# (select it in /tasks and press x)
+```
+
+Som standard blir verktøykall bakgrunnsoppgaver etter 2 minutter. Endre dette med:
+
+```bash
+CLAUDE_CODE_MCP_AUTO_BACKGROUND_MS=5000 claude
+```
 
 ## Oppsummering
 
@@ -73,7 +149,8 @@ med et tjenernavn (eller `all`) for å endre tilkoblingsstatus uten å åpne dia
 - `--scope` avgjør om en tilkobling er privat (`local`), delt med teamet ditt
   (`project`), eller tilgjengelig overalt du jobber (`user`) — velg bevisst for alt
   med legitimasjon.
-- `/mcp` administrerer tilkoblinger uten å forlate økten din.
+- `/mcp` administrerer tilkoblinger og viser tjenerstatus uten å forlate økten din.
+- Langvarige verktøykall kan kjøre som bakgrunnsoppgaver på eksterne tjenere.
 
 ## Relaterte skills
 
